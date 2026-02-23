@@ -1,6 +1,7 @@
 import type { IngestedEmail } from '../entities/index.js';
 import type { MatchCondition, MatchCriteria } from '../value-objects/index.js';
 import { MatchField, MatchType, LogicalOperator } from '../value-objects/index.js';
+import { validateRegexSafety } from './regex-validator.js';
 
 function getFieldValue(email: IngestedEmail, condition: MatchCondition): string {
   switch (condition.field) {
@@ -30,8 +31,11 @@ function evaluateCondition(email: IngestedEmail, condition: MatchCondition): boo
     case MatchType.CONTAINS:
       return fieldValue.toLowerCase().includes(condition.value.toLowerCase());
     case MatchType.REGEX: {
-      const regex = new RegExp(condition.value, 'i');
-      return regex.test(fieldValue);
+      const result = validateRegexSafety(condition.value);
+      if (!result.ok) {
+        return false;
+      }
+      return result.value.test(fieldValue);
     }
     default: {
       const _exhaustive: never = condition.matchType;

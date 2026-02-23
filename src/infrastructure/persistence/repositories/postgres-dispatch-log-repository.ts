@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, and, gte, count } from 'drizzle-orm';
 import { v7 as uuidv7 } from 'uuid';
 import { ruleDispatchLogs } from '../schema/index.js';
 import type { DispatchLogRepository } from '../../../domain/repositories/index.js';
@@ -91,6 +91,20 @@ export class PostgresDispatchLogRepository implements DispatchLogRepository {
     });
     if (!row) throw new Error('Unexpected: INSERT did not return a row');
     return this.toDomain(row);
+  }
+
+  async countByStatusSince(status: string, since: Date, tx?: DbClient): Promise<number> {
+    const client = tx ?? this.db;
+    const [result] = await client
+      .select({ value: count() })
+      .from(ruleDispatchLogs)
+      .where(
+        and(
+          eq(ruleDispatchLogs.status, status as typeof ruleDispatchLogs.status.enumValues[number]),
+          gte(ruleDispatchLogs.dispatchedAt, since),
+        ),
+      );
+    return result?.value ?? 0;
   }
 
   private toDomain(row: DispatchLogRow): RuleDispatchLog {

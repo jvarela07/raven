@@ -30,6 +30,12 @@ export class PostgresChildEmailRepository implements ChildEmailRepository {
     return this.toDomain(row);
   }
 
+  async findAll(tx?: DbClient): Promise<ReadonlyArray<ChildEmail>> {
+    const client = tx ?? this.db;
+    const rows = await client.select().from(childEmails);
+    return rows.map((row) => this.toDomain(row));
+  }
+
   async findByAddress(address: EmailAddress, tx?: DbClient): Promise<ChildEmail | null> {
     const client = tx ?? this.db;
     const rows = await client

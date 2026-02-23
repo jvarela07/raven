@@ -1,14 +1,9 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { EncryptionError } from '../../shared/errors/index.js';
+import type { ApiKeyHashService } from '../../application/ports/index.js';
 
 const API_KEY_LENGTH = 32;
 const HASH_ALGORITHM = 'sha256';
-
-export interface ApiKeyHashService {
-  generateApiKey(): string;
-  hashApiKey(apiKey: string): string;
-  verifyApiKey(apiKey: string, hash: string): boolean;
-}
 
 export class HmacApiKeyHashService implements ApiKeyHashService {
   private readonly salt: string;

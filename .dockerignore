@@ -1,0 +1,15 @@
+node_modules
+dist
+.git
+.github
+*.md
+.env*
+coverage
+vitest.config.ts
+drizzle.config.ts
+.eslintrc*
+eslint.config.*
+.prettierrc*
+tsconfig.json
+src/**/*.test.ts
+src/**/__tests__

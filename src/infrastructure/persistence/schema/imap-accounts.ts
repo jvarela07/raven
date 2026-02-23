@@ -19,6 +19,7 @@ export const imapAccounts = pgTable('imap_accounts', {
   lastSuccessfulPoll: timestamp('last_successful_poll', { withTimezone: true }),
   consecutiveErrors: integer('consecutive_errors').notNull().default(0),
   lastError: varchar('last_error', { length: 2048 }),
+  retentionTtlDays: integer('retention_ttl_days'),
   isActive: boolean('is_active').notNull().default(true),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

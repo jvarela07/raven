@@ -1,0 +1,15 @@
+export { EmailIngestionService } from './email-ingestion-service.js';
+export type { IngestionResult } from './email-ingestion-service.js';
+export { ImapConnectionManager } from './imap-connection-manager.js';
+export type { BackoffConfig } from './imap-connection-manager.js';
+export { RoutingRuleEvaluationService } from './routing-rule-evaluation-service.js';
+export { CategoryService } from './category-service.js';
+export { ExternalEntityService } from './external-entity-service.js';
+export type { CreateExternalEntityResult } from './external-entity-service.js';
+export { ScopedEmailAccessService } from './scoped-email-access-service.js';
+export type { ScopedSearchCriteria, ScopedSearchResult } from './scoped-email-access-service.js';
+export { EmailRetentionService } from './email-retention-service.js';
+export type { RetentionConfig, PurgeResult, AccountPurgeResult } from './email-retention-service.js';
+export { SchedulerService } from './scheduler-service.js';
+export { AlertingService } from './alerting-service.js';
+export type { AlertingConfig } from './alerting-service.js';

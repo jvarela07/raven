@@ -1,0 +1,27 @@
+From: Forwarder <forwarder@example.com>
+To: Monitor <monitor@example.com>
+Subject: Fwd: Attached original
+Message-ID: <fwd-attached-001@example.com>
+Date: Sat, 20 Jan 2024 12:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="----=_FwdBoundary"
+
+------=_FwdBoundary
+Content-Type: text/plain; charset="utf-8"
+
+Please see the attached forwarded message.
+
+------=_FwdBoundary
+Content-Type: message/rfc822
+Content-Disposition: attachment
+
+From: Nested Sender <nested@example.com>
+To: Nested Recipient <nested-recipient@example.com>
+Subject: The original email
+Message-ID: <nested-001@example.com>
+Date: Fri, 19 Jan 2024 10:00:00 +0000
+Content-Type: text/plain; charset="utf-8"
+
+This is the content of the original forwarded-as-attachment email.
+
+------=_FwdBoundary--

@@ -12,3 +12,4 @@ export { externalEntities } from './external-entities.js';
 export { categoryEntityAccess, accessStatusEnum } from './category-entity-access.js';
 export { routingRules } from './routing-rules.js';
 export { ruleDispatchLogs, dispatchStatusEnum } from './rule-dispatch-logs.js';
+export { auditLogs } from './audit-logs.js';

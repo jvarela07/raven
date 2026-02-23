@@ -15,4 +15,5 @@ export {
   ImapAccountNotFoundError,
   RoutingRuleNotFoundError,
   IngestedEmailNotFoundError,
+  CircuitBreakerOpenError,
 } from './domain-errors.js';

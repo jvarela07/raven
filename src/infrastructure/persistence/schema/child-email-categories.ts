@@ -1,4 +1,4 @@
-import { pgTable, uuid, primaryKey, timestamp } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, primaryKey, timestamp, index } from 'drizzle-orm/pg-core';
 import { childEmails } from './child-emails.js';
 import { categories } from './categories.js';
 
@@ -13,5 +13,8 @@ export const childEmailCategories = pgTable(
       .references(() => categories.id, { onDelete: 'cascade' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [primaryKey({ columns: [table.childEmailId, table.categoryId] })],
+  (table) => [
+    primaryKey({ columns: [table.childEmailId, table.categoryId] }),
+    index('child_email_categories_category_id_idx').on(table.categoryId),
+  ],
 );

@@ -8,6 +8,7 @@ import type {
   CreateExternalEntityInput,
   CreateRoutingRuleInput,
   CreateDispatchLogInput,
+  CreateAuditLogInput,
 } from '../../../domain/entities/index.js';
 import type {
   ImapAccountId,
@@ -138,6 +139,20 @@ export function buildCreateDispatchLogInput(
     latencyMs: 150,
     responseSummary: 'OK',
     attemptNumber: 1,
+    ...overrides,
+  };
+}
+
+export function buildCreateAuditLogInput(
+  overrides?: Partial<CreateAuditLogInput>,
+): CreateAuditLogInput {
+  return {
+    actor: `actor-${uniqueSuffix()}`,
+    action: 'ACCESS_STATUS_CHANGED',
+    resourceType: 'CategoryEntityAccess',
+    resourceId: `resource-${uniqueSuffix()}`,
+    previousValue: { status: 'HELD' },
+    newValue: { status: 'RELEASED' },
     ...overrides,
   };
 }

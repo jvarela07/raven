@@ -69,6 +69,7 @@ export class PostgresImapAccountRepository implements ImapAccountRepository {
         pollingStrategy: input.connectionConfig.pollingStrategy,
         pollingIntervalMs: input.connectionConfig.pollingIntervalMs,
         fetchStrategy: input.connectionConfig.fetchStrategy,
+        retentionTtlDays: input.retentionTtlDays ?? null,
         connectionState: 'DISCONNECTED',
         consecutiveErrors: 0,
         isActive: true,
@@ -87,6 +88,7 @@ export class PostgresImapAccountRepository implements ImapAccountRepository {
     const updates: Partial<typeof imapAccounts.$inferInsert> = { updatedAt: new Date() };
 
     if (input.name !== undefined) updates.name = input.name;
+    if (input.retentionTtlDays !== undefined) updates.retentionTtlDays = input.retentionTtlDays;
     if (input.isActive !== undefined) updates.isActive = input.isActive;
     if (input.connectionConfig) {
       const cc = input.connectionConfig;
@@ -159,6 +161,7 @@ export class PostgresImapAccountRepository implements ImapAccountRepository {
       name: row.name,
       connectionConfig,
       health,
+      retentionTtlDays: row.retentionTtlDays,
       isActive: row.isActive,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,

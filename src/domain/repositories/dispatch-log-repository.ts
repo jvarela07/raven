@@ -6,4 +6,5 @@ export interface DispatchLogRepository {
   findByEmailId(emailId: IngestedEmailId): Promise<ReadonlyArray<RuleDispatchLog>>;
   findByRuleId(ruleId: RoutingRuleId): Promise<ReadonlyArray<RuleDispatchLog>>;
   create(input: CreateDispatchLogInput): Promise<RuleDispatchLog>;
+  countByStatusSince(status: string, since: Date): Promise<number>;
 }

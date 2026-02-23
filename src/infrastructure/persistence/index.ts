@@ -9,4 +9,5 @@ export {
   PostgresExternalEntityRepository,
   PostgresRoutingRuleRepository,
   PostgresDispatchLogRepository,
+  PostgresAuditLogRepository,
 } from './repositories/index.js';

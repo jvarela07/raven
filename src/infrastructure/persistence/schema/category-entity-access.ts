@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar, timestamp, primaryKey, pgEnum } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, varchar, timestamp, primaryKey, pgEnum, index } from 'drizzle-orm/pg-core';
 import { categories } from './categories.js';
 import { externalEntities } from './external-entities.js';
 
@@ -17,5 +17,8 @@ export const categoryEntityAccess = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
     updatedBy: varchar('updated_by', { length: 255 }).notNull(),
   },
-  (table) => [primaryKey({ columns: [table.categoryId, table.externalEntityId] })],
+  (table) => [
+    primaryKey({ columns: [table.categoryId, table.externalEntityId] }),
+    index('category_entity_access_entity_status_idx').on(table.externalEntityId, table.status),
+  ],
 );

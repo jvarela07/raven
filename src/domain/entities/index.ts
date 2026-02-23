@@ -16,3 +16,5 @@ export type { RuleDispatchLog, CreateDispatchLogInput } from './rule-dispatch-lo
 export { DispatchStatus } from './rule-dispatch-log.js';
 
 export type { CategoryEntityAccess } from './category-entity-access.js';
+
+export type { AuditLog, CreateAuditLogInput } from './audit-log.js';

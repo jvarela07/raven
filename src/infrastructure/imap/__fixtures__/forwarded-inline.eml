@@ -1,0 +1,17 @@
+From: Forwarder <forwarder@example.com>
+To: Monitor <monitor@example.com>
+Subject: Fwd: Original subject
+Message-ID: <fwd-inline-001@example.com>
+Date: Thu, 18 Jan 2024 11:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Hey, see below.
+
+---------- Forwarded message ----------
+From: Original Sender <original@gmail.com>
+Date: Wed, 17 Jan 2024 08:00:00 +0000
+Subject: Original subject
+To: child-email@example.com
+
+This is the original message that was forwarded.

@@ -21,6 +21,7 @@ export interface ImapAccount {
   readonly name: string;
   readonly connectionConfig: ImapConnectionConfig;
   readonly health: ImapAccountHealth;
+  readonly retentionTtlDays: number | null;
   readonly isActive: boolean;
   readonly createdAt: Date;
   readonly updatedAt: Date;
@@ -29,10 +30,12 @@ export interface ImapAccount {
 export interface CreateImapAccountInput {
   readonly name: string;
   readonly connectionConfig: ImapConnectionConfig;
+  readonly retentionTtlDays?: number | null;
 }
 
 export interface UpdateImapAccountInput {
   readonly name?: string;
   readonly connectionConfig?: Partial<ImapConnectionConfig>;
+  readonly retentionTtlDays?: number | null;
   readonly isActive?: boolean;
 }

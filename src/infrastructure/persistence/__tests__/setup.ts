@@ -11,6 +11,7 @@ import {
   categories,
   externalEntities,
   imapAccounts,
+  auditLogs,
 } from '../schema/index.js';
 
 let dbConnection: DatabaseConnection | null = null;
@@ -87,6 +88,7 @@ export function getTestDb(): DatabaseConnection {
 export async function cleanDatabase(): Promise<void> {
   if (!dbConnection) return;
   const { db } = dbConnection;
+  await db.delete(auditLogs);
   await db.delete(ruleDispatchLogs);
   await db.delete(ingestedEmails);
   await db.delete(childEmailCategories);

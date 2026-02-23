@@ -135,3 +135,11 @@ export class IngestedEmailNotFoundError extends RavenError {
     super(`Ingested email not found: ${identifier}`);
   }
 }
+
+export class CircuitBreakerOpenError extends RavenError {
+  public readonly code = 'CIRCUIT_BREAKER_OPEN';
+
+  constructor(public readonly hostname: string) {
+    super(`Circuit breaker open for host: ${hostname}`);
+  }
+}

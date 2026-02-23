@@ -4,6 +4,7 @@ import type { EmailAddress } from '../value-objects/index.js';
 
 export interface ChildEmailRepository {
   findById(id: ChildEmailId): Promise<ChildEmail | null>;
+  findAll(): Promise<ReadonlyArray<ChildEmail>>;
   findByAddress(address: EmailAddress): Promise<ChildEmail | null>;
   findByImapAccount(imapAccountId: ImapAccountId): Promise<ReadonlyArray<ChildEmail>>;
   findOrCreateByAddress(address: EmailAddress, imapAccountId: ImapAccountId): Promise<ChildEmail>;

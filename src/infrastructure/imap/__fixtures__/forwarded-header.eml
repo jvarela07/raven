@@ -1,0 +1,12 @@
+From: Original Author <author@example.com>
+To: Monitor Inbox <monitor@example.com>
+Subject: Message with forwarding headers
+Message-ID: <fwd-header-001@example.com>
+Date: Fri, 19 Jan 2024 15:00:00 +0000
+X-Forwarded-To: child-recipient@example.com
+Resent-From: original-sender@example.com
+X-Original-To: another-recipient@example.com
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+This email has forwarding headers set by the mail server.

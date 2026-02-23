@@ -7,3 +7,12 @@ coverage/
 *.log
 .DS_Store
 *.tsbuildinfo
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db

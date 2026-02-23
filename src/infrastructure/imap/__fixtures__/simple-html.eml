@@ -1,0 +1,15 @@
+From: Alice <alice@example.com>
+To: Bob <bob@example.com>
+Cc: Carol <carol@example.com>
+Subject: HTML test email
+Message-ID: <html-001@example.com>
+Date: Tue, 16 Jan 2024 14:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/html; charset="utf-8"
+
+<html>
+<body>
+<h1>Hello Bob</h1>
+<p>This is an <strong>HTML</strong> email.</p>
+</body>
+</html>

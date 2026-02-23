@@ -7,6 +7,7 @@ export type {
   ExternalEntityId,
   RuleDispatchLogId,
   CorrelationId,
+  AuditLogId,
 } from './branded.js';
 
 export {
@@ -18,4 +19,5 @@ export {
   createExternalEntityId,
   createRuleDispatchLogId,
   createCorrelationId,
+  createAuditLogId,
 } from './branded.js';

@@ -1,0 +1,32 @@
+From: Sender <sender@example.com>
+To: Receiver <receiver@example.com>
+Subject: Multipart email with attachment
+Message-ID: <multipart-001@example.com>
+Date: Wed, 17 Jan 2024 09:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="----=_Part_123"
+
+------=_Part_123
+Content-Type: multipart/alternative; boundary="----=_Part_456"
+
+------=_Part_456
+Content-Type: text/plain; charset="utf-8"
+
+This is the plain text part of a multipart email.
+
+------=_Part_456
+Content-Type: text/html; charset="utf-8"
+
+<html><body><p>This is the <b>HTML</b> part of a multipart email.</p></body></html>
+
+------=_Part_456--
+
+------=_Part_123
+Content-Type: application/pdf; name="test-document.pdf"
+Content-Disposition: attachment; filename="test-document.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5k
+b2JqCg==
+
+------=_Part_123--

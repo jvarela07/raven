@@ -26,5 +26,6 @@ export const routingRules = pgTable(
   (table) => [
     index('routing_rules_priority_idx').on(table.priority),
     index('routing_rules_is_active_idx').on(table.isActive),
+    index('routing_rules_active_priority_idx').on(table.isActive, table.priority),
   ],
 );

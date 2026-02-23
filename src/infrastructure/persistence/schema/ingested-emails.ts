@@ -30,5 +30,6 @@ export const ingestedEmails = pgTable(
     index('ingested_emails_child_email_id_idx').on(table.childEmailId),
     index('ingested_emails_date_received_idx').on(table.dateReceived),
     index('ingested_emails_imap_account_id_idx').on(table.imapAccountId),
+    index('ingested_emails_account_date_idx').on(table.imapAccountId, table.dateReceived),
   ],
 );

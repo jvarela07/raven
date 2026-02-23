@@ -3,6 +3,7 @@ import type { IngestedEmail, CreateIngestedEmailInput } from '../entities/index.
 
 export interface EmailSearchCriteria {
   readonly childEmailId?: ChildEmailId;
+  readonly childEmailIds?: ReadonlyArray<ChildEmailId>;
   readonly imapAccountId?: ImapAccountId;
   readonly dateFrom?: Date;
   readonly dateTo?: Date;
@@ -19,4 +20,5 @@ export interface IngestedEmailRepository {
   markDeletedFromImap(id: IngestedEmailId): Promise<void>;
   delete(id: IngestedEmailId): Promise<void>;
   countByChildEmail(childEmailId: ChildEmailId): Promise<number>;
+  deleteExpiredEmails(olderThan: Date, imapAccountId?: ImapAccountId): Promise<number>;
 }

@@ -30,5 +30,6 @@ export const ruleDispatchLogs = pgTable(
   (table) => [
     index('rule_dispatch_logs_email_id_idx').on(table.ingestedEmailId),
     index('rule_dispatch_logs_rule_id_idx').on(table.routingRuleId),
+    index('rule_dispatch_logs_rule_status_idx').on(table.routingRuleId, table.status),
   ],
 );

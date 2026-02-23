@@ -1,6 +1,6 @@
-import { eq, and, gte, lte, or, ilike, desc, count } from 'drizzle-orm';
+import { eq, and, gte, lte, lt, or, ilike, desc, count, inArray, notInArray } from 'drizzle-orm';
 import { v7 as uuidv7 } from 'uuid';
-import { ingestedEmails } from '../schema/index.js';
+import { ingestedEmails, ruleDispatchLogs } from '../schema/index.js';
 import type {
   IngestedEmailRepository,
   EmailSearchCriteria,
@@ -9,7 +9,7 @@ import type {
   IngestedEmail,
   CreateIngestedEmailInput,
 } from '../../../domain/entities/index.js';
-import type { IngestedEmailId, ChildEmailId } from '../../../shared/types/index.js';
+import type { IngestedEmailId, ChildEmailId, ImapAccountId } from '../../../shared/types/index.js';
 import {
   createIngestedEmailId,
   createImapAccountId,
@@ -57,6 +57,9 @@ export class PostgresIngestedEmailRepository implements IngestedEmailRepository 
 
     if (criteria.childEmailId) {
       conditions.push(eq(ingestedEmails.childEmailId, criteria.childEmailId));
+    }
+    if (criteria.childEmailIds && criteria.childEmailIds.length > 0) {
+      conditions.push(inArray(ingestedEmails.childEmailId, [...criteria.childEmailIds] as string[]));
     }
     if (criteria.imapAccountId) {
       conditions.push(eq(ingestedEmails.imapAccountId, criteria.imapAccountId));
@@ -156,6 +159,33 @@ export class PostgresIngestedEmailRepository implements IngestedEmailRepository 
       .from(ingestedEmails)
       .where(eq(ingestedEmails.childEmailId, childEmailId));
     return result?.value ?? 0;
+  }
+
+  async deleteExpiredEmails(olderThan: Date, imapAccountId?: ImapAccountId, tx?: DbClient): Promise<number> {
+    const client = tx ?? this.db;
+
+    const retryingEmailIds = client
+      .select({ id: ruleDispatchLogs.ingestedEmailId })
+      .from(ruleDispatchLogs)
+      .where(eq(ruleDispatchLogs.status, 'RETRYING'));
+
+    const conditions: SQL[] = [
+      lt(ingestedEmails.ingestedAt, olderThan),
+      notInArray(ingestedEmails.id, retryingEmailIds),
+    ];
+
+    if (imapAccountId) {
+      conditions.push(eq(ingestedEmails.imapAccountId, imapAccountId));
+    }
+
+    const result = await client
+      .delete(ingestedEmails)
+      .where(and(...conditions))
+      .returning({ id: ingestedEmails.id });
+
+    const deletedCount = result.length;
+    this.logger.debug('Deleted expired emails', { deletedCount, olderThan, imapAccountId });
+    return deletedCount;
   }
 
   private toDomain(row: IngestedEmailRow): IngestedEmail {
