@@ -1,22 +1,22 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ExternalEntityService } from './external-entity-service.js';
-import type { ExternalEntityRepository } from '../../domain/repositories/index.js';
-import type { CategoryRepository } from '../../domain/repositories/index.js';
-import type { AuditLogRepository } from '../../domain/repositories/index.js';
-import type { ApiKeyHashService } from '../ports/index.js';
-import type { EventBus } from '../../domain/events/index.js';
+import { ExternalEntityService } from '../external-entity-service.js';
+import type { ExternalEntityRepository } from '../../../domain/repositories/index.js';
+import type { CategoryRepository } from '../../../domain/repositories/index.js';
+import type { AuditLogRepository } from '../../../domain/repositories/index.js';
+import type { ApiKeyHashService } from '../../ports/index.js';
+import type { EventBus } from '../../../domain/events/index.js';
 import type {
   ExternalEntity,
   CategoryEntityAccess,
   Category,
-} from '../../domain/entities/index.js';
-import { AccessStatus } from '../../domain/value-objects/index.js';
-import type { ExternalEntityId, CategoryId, CorrelationId } from '../../shared/types/index.js';
-import type { Logger } from '../../shared/logger/index.js';
+} from '../../../domain/entities/index.js';
+import { AccessStatus } from '../../../domain/value-objects/index.js';
+import type { ExternalEntityId, CategoryId, CorrelationId } from '../../../shared/types/index.js';
+import type { Logger } from '../../../shared/logger/index.js';
 import {
   ExternalEntityNotFoundError,
   CategoryNotFoundError,
-} from '../../shared/errors/index.js';
+} from '../../../shared/errors/index.js';
 
 function createMockLogger(): Logger {
   const logger: Logger = {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { HmacApiKeyHashService } from './api-key-hash-service.js';
-import { EncryptionError } from '../../shared/errors/index.js';
+import { HmacApiKeyHashService } from '../api-key-hash-service.js';
+import { EncryptionError } from '../../../shared/errors/index.js';
 
 describe('HmacApiKeyHashService', () => {
   const salt = 'test-salt-for-api-keys';

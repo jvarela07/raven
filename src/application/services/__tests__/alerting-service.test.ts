@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { AlertingService, type AlertingConfig } from './alerting-service.js';
-import type { ImapAccountRepository, DispatchLogRepository } from '../../domain/repositories/index.js';
-import type { HttpDispatcher } from '../ports/index.js';
-import type { ImapAccount } from '../../domain/entities/index.js';
-import type { Logger } from '../../shared/logger/index.js';
-import { createImapAccountId } from '../../shared/types/index.js';
+import { AlertingService, type AlertingConfig } from '../alerting-service.js';
+import type { ImapAccountRepository, DispatchLogRepository } from '../../../domain/repositories/index.js';
+import type { HttpDispatcher } from '../../ports/index.js';
+import type { ImapAccount } from '../../../domain/entities/index.js';
+import type { Logger } from '../../../shared/logger/index.js';
+import { createImapAccountId } from '../../../shared/types/index.js';
 
 function createMockLogger(): Logger {
   return {

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Writable } from 'node:stream';
 import pino from 'pino';
-import { scrubSensitiveData } from './log-scrubber.js';
+import { scrubSensitiveData } from '../log-scrubber.js';
 
 function createCapturingLogger(): { logger: pino.Logger; getOutput: () => string[] } {
   const lines: string[] = [];

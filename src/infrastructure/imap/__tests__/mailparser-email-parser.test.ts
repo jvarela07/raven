@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MailparserEmailParser } from './mailparser-email-parser.js';
-import type { Logger } from '../../shared/logger/index.js';
-import { EmailParseError } from '../../shared/errors/index.js';
+import { MailparserEmailParser } from '../mailparser-email-parser.js';
+import type { Logger } from '../../../shared/logger/index.js';
+import { EmailParseError } from '../../../shared/errors/index.js';
 
 function createMockLogger(): Logger {
   const logger: Logger = {
@@ -17,7 +17,7 @@ function createMockLogger(): Logger {
 }
 
 function loadFixture(name: string): Buffer {
-  return readFileSync(join(__dirname, '__fixtures__', name));
+  return readFileSync(join(__dirname, '../__fixtures__', name));
 }
 
 describe('MailparserEmailParser', () => {

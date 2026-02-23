@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { EmailRetentionService } from './email-retention-service.js';
-import type { IngestedEmailRepository } from '../../domain/repositories/index.js';
-import type { ImapAccountRepository } from '../../domain/repositories/index.js';
-import type { ImapAccount } from '../../domain/entities/index.js';
-import { ConnectionState } from '../../domain/entities/index.js';
-import type { Logger } from '../../shared/logger/index.js';
-import { createImapAccountId } from '../../shared/types/index.js';
+import { EmailRetentionService } from '../email-retention-service.js';
+import type { IngestedEmailRepository } from '../../../domain/repositories/index.js';
+import type { ImapAccountRepository } from '../../../domain/repositories/index.js';
+import type { ImapAccount } from '../../../domain/entities/index.js';
+import { ConnectionState } from '../../../domain/entities/index.js';
+import type { Logger } from '../../../shared/logger/index.js';
+import { createImapAccountId } from '../../../shared/types/index.js';
 
 function createMockLogger(): Logger {
   return {

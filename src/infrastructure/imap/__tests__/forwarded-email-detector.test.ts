@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { detectForwardedEmail } from './forwarded-email-detector.js';
+import { detectForwardedEmail } from '../forwarded-email-detector.js';
 
 describe('detectForwardedEmail', () => {
   describe('header-based detection', () => {

@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { evaluateMatchCriteria } from './match-strategy.js';
-import { MatchField, MatchType, LogicalOperator } from '../value-objects/index.js';
-import type { IngestedEmail } from '../entities/index.js';
-import type { MatchCriteria } from '../value-objects/index.js';
-import { createIngestedEmailId, createImapAccountId, createChildEmailId } from '../../shared/types/index.js';
+import { evaluateMatchCriteria } from '../match-strategy.js';
+import { MatchField, MatchType, LogicalOperator } from '../../value-objects/index.js';
+import type { IngestedEmail } from '../../entities/index.js';
+import type { MatchCriteria } from '../../value-objects/index.js';
+import { createIngestedEmailId, createImapAccountId, createChildEmailId } from '../../../shared/types/index.js';
 
 function createTestEmail(overrides: Partial<IngestedEmail> = {}): IngestedEmail {
   return {

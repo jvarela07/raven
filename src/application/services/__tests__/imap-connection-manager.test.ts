@@ -1,17 +1,17 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { ImapConnectionManager } from './imap-connection-manager.js';
-import type { BackoffConfig } from './imap-connection-manager.js';
-import type { EmailIngestionService, IngestionResult } from './email-ingestion-service.js';
-import type { ImapClientFactory, MetricsCollector } from '../ports/index.js';
-import type { EncryptionService } from '../ports/index.js';
-import type { ImapAccountRepository } from '../../domain/repositories/index.js';
-import type { ImapAccount } from '../../domain/entities/index.js';
-import { PollingStrategy, FetchStrategy } from '../../domain/value-objects/index.js';
-import { createImapAccountId } from '../../shared/types/index.js';
-import type { ImapAccountId } from '../../shared/types/index.js';
-import { success, failure } from '../../shared/result/index.js';
-import { ImapConnectionError } from '../../shared/errors/index.js';
-import type { Logger } from '../../shared/logger/index.js';
+import { ImapConnectionManager } from '../imap-connection-manager.js';
+import type { BackoffConfig } from '../imap-connection-manager.js';
+import type { EmailIngestionService, IngestionResult } from '../email-ingestion-service.js';
+import type { ImapClientFactory, MetricsCollector } from '../../ports/index.js';
+import type { EncryptionService } from '../../ports/index.js';
+import type { ImapAccountRepository } from '../../../domain/repositories/index.js';
+import type { ImapAccount } from '../../../domain/entities/index.js';
+import { PollingStrategy, FetchStrategy } from '../../../domain/value-objects/index.js';
+import { createImapAccountId } from '../../../shared/types/index.js';
+import type { ImapAccountId } from '../../../shared/types/index.js';
+import { success, failure } from '../../../shared/result/index.js';
+import { ImapConnectionError } from '../../../shared/errors/index.js';
+import type { Logger } from '../../../shared/logger/index.js';
 
 function createMockMetricsCollector(): MetricsCollector {
   return {

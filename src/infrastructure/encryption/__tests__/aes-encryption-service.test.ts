@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { describe, it, expect } from 'vitest';
-import { AesEncryptionService } from './aes-encryption-service.js';
-import { EncryptionError } from '../../shared/errors/index.js';
+import { AesEncryptionService } from '../aes-encryption-service.js';
+import { EncryptionError } from '../../../shared/errors/index.js';
 
 function validHexKey(): string {
   return randomBytes(32).toString('hex');

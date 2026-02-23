@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateRegexSafety } from './regex-validator.js';
+import { validateRegexSafety } from '../regex-validator.js';
 
 describe('validateRegexSafety', () => {
   it('should accept a valid simple regex', () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { scrubSensitiveData } from './log-scrubber.js';
+import { scrubSensitiveData } from '../log-scrubber.js';
 
 describe('scrubSensitiveData', () => {
   it('should redact password fields', () => {

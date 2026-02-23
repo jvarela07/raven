@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { HandlebarsTemplateRenderer } from './handlebars-template-renderer.js';
-import { RoutingRuleError } from '../../shared/errors/index.js';
-import type { TemplateContext } from '../../application/ports/index.js';
-import type { IngestedEmail } from '../../domain/entities/index.js';
-import type { IngestedEmailId, ImapAccountId, ChildEmailId } from '../../shared/types/index.js';
+import { HandlebarsTemplateRenderer } from '../handlebars-template-renderer.js';
+import { RoutingRuleError } from '../../../shared/errors/index.js';
+import type { TemplateContext } from '../../../application/ports/index.js';
+import type { IngestedEmail } from '../../../domain/entities/index.js';
+import type { IngestedEmailId, ImapAccountId, ChildEmailId } from '../../../shared/types/index.js';
 
 function createTestEmail(overrides?: Partial<IngestedEmail>): IngestedEmail {
   return {

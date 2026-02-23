@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { InMemoryCircuitBreaker, InMemoryCircuitBreakerRegistry } from './circuit-breaker.js';
-import { CircuitState } from '../../application/ports/circuit-breaker.js';
+import { InMemoryCircuitBreaker, InMemoryCircuitBreakerRegistry } from '../circuit-breaker.js';
+import { CircuitState } from '../../../application/ports/circuit-breaker.js';
 
 describe('InMemoryCircuitBreaker', () => {
   beforeEach(() => {

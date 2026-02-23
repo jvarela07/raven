@@ -1,15 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { RoutingRuleEvaluationService } from './routing-rule-evaluation-service.js';
-import type { RoutingRuleRepository } from '../../domain/repositories/index.js';
-import type { IngestedEmailRepository } from '../../domain/repositories/index.js';
-import type { DispatchLogRepository } from '../../domain/repositories/index.js';
-import type { CategoryRepository } from '../../domain/repositories/index.js';
-import type { EventBus, EmailIngestedEvent } from '../../domain/events/index.js';
-import type { TemplateRenderer, TemplateContext, MetricsCollector, CircuitBreakerRegistry } from '../ports/index.js';
-import type { HttpDispatcher, DispatchResponse } from '../ports/index.js';
-import type { IngestedEmail, RoutingRule, CreateDispatchLogInput } from '../../domain/entities/index.js';
-import { DispatchStatus } from '../../domain/entities/index.js';
-import type { Logger } from '../../shared/logger/index.js';
+import { RoutingRuleEvaluationService } from '../routing-rule-evaluation-service.js';
+import type { RoutingRuleRepository } from '../../../domain/repositories/index.js';
+import type { IngestedEmailRepository } from '../../../domain/repositories/index.js';
+import type { DispatchLogRepository } from '../../../domain/repositories/index.js';
+import type { CategoryRepository } from '../../../domain/repositories/index.js';
+import type { EventBus, EmailIngestedEvent } from '../../../domain/events/index.js';
+import type { TemplateRenderer, TemplateContext, MetricsCollector, CircuitBreakerRegistry } from '../../ports/index.js';
+import type { HttpDispatcher, DispatchResponse } from '../../ports/index.js';
+import type { IngestedEmail, RoutingRule, CreateDispatchLogInput } from '../../../domain/entities/index.js';
+import { DispatchStatus } from '../../../domain/entities/index.js';
+import type { Logger } from '../../../shared/logger/index.js';
 import type {
   IngestedEmailId,
   ImapAccountId,
@@ -17,9 +17,9 @@ import type {
   RoutingRuleId,
   CategoryId,
   CorrelationId,
-} from '../../shared/types/index.js';
-import { success, failure } from '../../shared/result/index.js';
-import { DispatchError, RoutingRuleError } from '../../shared/errors/index.js';
+} from '../../../shared/types/index.js';
+import { success, failure } from '../../../shared/result/index.js';
+import { DispatchError, RoutingRuleError } from '../../../shared/errors/index.js';
 
 // --- Mocks ---
 

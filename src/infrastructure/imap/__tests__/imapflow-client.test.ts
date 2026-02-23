@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
-import { ImapflowClient } from './imapflow-client.js';
-import { ImapflowClientFactory } from './imapflow-client-factory.js';
-import { ImapConnectionError } from '../../shared/errors/index.js';
-import type { Logger } from '../../shared/logger/index.js';
+import { ImapflowClient } from '../imapflow-client.js';
+import { ImapflowClientFactory } from '../imapflow-client-factory.js';
+import { ImapConnectionError } from '../../../shared/errors/index.js';
+import type { Logger } from '../../../shared/logger/index.js';
 
 function createMockLogger(): Logger {
   const logger: Logger = {

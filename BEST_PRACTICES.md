@@ -107,7 +107,7 @@ src/
 
 ### Module Organization
 - One primary export per file (class, interface, or function).
-- Co-locate tests next to source: `email-parser.ts` → `email-parser.test.ts`.
+- Co-locate tests in a `__tests__/` directory within each module: `src/module/__tests__/foo.test.ts`.
 - Use `index.ts` barrel files sparingly and only at module boundaries.
 
 ---

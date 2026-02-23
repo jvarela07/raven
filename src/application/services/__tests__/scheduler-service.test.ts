@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { SchedulerService } from './scheduler-service.js';
-import type { Logger } from '../../shared/logger/index.js';
+import { SchedulerService } from '../scheduler-service.js';
+import type { Logger } from '../../../shared/logger/index.js';
 
 function createMockLogger(): Logger {
   return {

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { PrometheusMetricsCollector } from './prometheus-metrics-collector.js';
+import { PrometheusMetricsCollector } from '../prometheus-metrics-collector.js';
 
 describe('PrometheusMetricsCollector', () => {
   let collector: PrometheusMetricsCollector;

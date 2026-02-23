@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { FetchHttpDispatcher } from './fetch-http-dispatcher.js';
-import { DispatchError } from '../../shared/errors/index.js';
-import type { TargetEndpoint } from '../../domain/entities/index.js';
-import type { Logger } from '../../shared/logger/index.js';
+import { FetchHttpDispatcher } from '../fetch-http-dispatcher.js';
+import { DispatchError } from '../../../shared/errors/index.js';
+import type { TargetEndpoint } from '../../../domain/entities/index.js';
+import type { Logger } from '../../../shared/logger/index.js';
 
 function createMockLogger(): Logger {
   const logger: Logger = {

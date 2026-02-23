@@ -1,22 +1,22 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { EmailIngestionService } from './email-ingestion-service.js';
-import type { ImapClient, ImapClientFactory, EmailParser, ParsedEmail, RawImapMessage } from '../ports/index.js';
-import type { EncryptionService, MetricsCollector } from '../ports/index.js';
-import type { ImapAccountRepository } from '../../domain/repositories/index.js';
-import type { ChildEmailRepository } from '../../domain/repositories/index.js';
-import type { IngestedEmailRepository } from '../../domain/repositories/index.js';
-import type { EventBus } from '../../domain/events/index.js';
-import type { ImapAccount, IngestedEmail, ChildEmail } from '../../domain/entities/index.js';
-import { EmailAddress, FetchStrategy, PollingStrategy } from '../../domain/value-objects/index.js';
+import { EmailIngestionService } from '../email-ingestion-service.js';
+import type { ImapClient, ImapClientFactory, EmailParser, ParsedEmail, RawImapMessage } from '../../ports/index.js';
+import type { EncryptionService, MetricsCollector } from '../../ports/index.js';
+import type { ImapAccountRepository } from '../../../domain/repositories/index.js';
+import type { ChildEmailRepository } from '../../../domain/repositories/index.js';
+import type { IngestedEmailRepository } from '../../../domain/repositories/index.js';
+import type { EventBus } from '../../../domain/events/index.js';
+import type { ImapAccount, IngestedEmail, ChildEmail } from '../../../domain/entities/index.js';
+import { EmailAddress, FetchStrategy, PollingStrategy } from '../../../domain/value-objects/index.js';
 import {
   createImapAccountId,
   createChildEmailId,
   createIngestedEmailId,
   createCorrelationId,
-} from '../../shared/types/index.js';
-import { success, failure } from '../../shared/result/index.js';
-import { ImapConnectionError, EmailParseError } from '../../shared/errors/index.js';
-import type { Logger } from '../../shared/logger/index.js';
+} from '../../../shared/types/index.js';
+import { success, failure } from '../../../shared/result/index.js';
+import { ImapConnectionError, EmailParseError } from '../../../shared/errors/index.js';
+import type { Logger } from '../../../shared/logger/index.js';
 
 function createMockMetricsCollector(): MetricsCollector {
   return {

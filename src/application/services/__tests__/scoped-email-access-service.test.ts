@@ -1,26 +1,26 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ScopedEmailAccessService } from './scoped-email-access-service.js';
-import type { AccessResolver } from '../../domain/services/index.js';
+import { ScopedEmailAccessService } from '../scoped-email-access-service.js';
+import type { AccessResolver } from '../../../domain/services/index.js';
 import type {
   CategoryRepository,
   ExternalEntityRepository,
   ChildEmailRepository,
   IngestedEmailRepository,
-} from '../../domain/repositories/index.js';
-import type { ExternalEntity, ChildEmail, IngestedEmail } from '../../domain/entities/index.js';
+} from '../../../domain/repositories/index.js';
+import type { ExternalEntity, ChildEmail, IngestedEmail } from '../../../domain/entities/index.js';
 import type {
   ExternalEntityId,
   ChildEmailId,
   CategoryId,
   IngestedEmailId,
-} from '../../shared/types/index.js';
-import type { Logger } from '../../shared/logger/index.js';
+} from '../../../shared/types/index.js';
+import type { Logger } from '../../../shared/logger/index.js';
 import {
   ExternalEntityNotFoundError,
   AccessDeniedError,
   IngestedEmailNotFoundError,
-} from '../../shared/errors/index.js';
-import { EmailAddress } from '../../domain/value-objects/index.js';
+} from '../../../shared/errors/index.js';
+import { EmailAddress } from '../../../domain/value-objects/index.js';
 
 // --- Constants ---
 

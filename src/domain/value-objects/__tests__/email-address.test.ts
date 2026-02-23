@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { EmailAddress } from './email-address.js';
-import { ValidationError } from '../../shared/errors/index.js';
+import { EmailAddress } from '../email-address.js';
+import { ValidationError } from '../../../shared/errors/index.js';
 
 describe('EmailAddress', () => {
   it('should create a valid email address', () => {

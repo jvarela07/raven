@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { CategoryService } from './category-service.js';
-import type { CategoryRepository, ChildEmailRepository } from '../../domain/repositories/index.js';
-import type { Category, ChildEmail } from '../../domain/entities/index.js';
-import type { CategoryId, ChildEmailId, ImapAccountId } from '../../shared/types/index.js';
-import type { Logger } from '../../shared/logger/index.js';
-import { CategoryNotFoundError } from '../../shared/errors/index.js';
-import { EmailAddress } from '../../domain/value-objects/index.js';
+import { CategoryService } from '../category-service.js';
+import type { CategoryRepository, ChildEmailRepository } from '../../../domain/repositories/index.js';
+import type { Category, ChildEmail } from '../../../domain/entities/index.js';
+import type { CategoryId, ChildEmailId, ImapAccountId } from '../../../shared/types/index.js';
+import type { Logger } from '../../../shared/logger/index.js';
+import { CategoryNotFoundError } from '../../../shared/errors/index.js';
+import { EmailAddress } from '../../../domain/value-objects/index.js';
 
 // ── helpers ──────────────────────────────────────────────────────────
 

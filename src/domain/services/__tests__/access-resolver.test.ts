@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { AccessResolver } from './access-resolver.js';
-import type { CategoryId, ExternalEntityId, ChildEmailId } from '../../shared/types/index.js';
-import type { CategoryRepository } from '../repositories/index.js';
-import type { ExternalEntityRepository } from '../repositories/index.js';
-import type { Category } from '../entities/index.js';
-import type { CategoryEntityAccess } from '../entities/index.js';
-import { AccessResolutionMode } from '../value-objects/index.js';
-import { AccessStatus } from '../value-objects/index.js';
+import { AccessResolver } from '../access-resolver.js';
+import type { CategoryId, ExternalEntityId, ChildEmailId } from '../../../shared/types/index.js';
+import type { CategoryRepository } from '../../repositories/index.js';
+import type { ExternalEntityRepository } from '../../repositories/index.js';
+import type { Category } from '../../entities/index.js';
+import type { CategoryEntityAccess } from '../../entities/index.js';
+import { AccessResolutionMode } from '../../value-objects/index.js';
+import { AccessStatus } from '../../value-objects/index.js';
 
 // --- Factory helpers ---
 
