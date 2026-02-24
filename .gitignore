@@ -14,5 +14,10 @@ coverage/
 *.swp
 *.swo
 
+# Nuxt
+ui/.nuxt/
+ui/.output/
+ui/node_modules/
+
 # OS
 Thumbs.db

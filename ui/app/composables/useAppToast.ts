@@ -1,0 +1,20 @@
+import { toast as sonnerToast } from 'vue-sonner';
+
+export function useAppToast() {
+  const toast = {
+    success(message: string) {
+      sonnerToast.success(message);
+    },
+    error(message: string) {
+      sonnerToast.error(message);
+    },
+    warning(message: string) {
+      sonnerToast.warning(message);
+    },
+    info(message: string) {
+      sonnerToast.info(message);
+    },
+  };
+
+  return { toast };
+}

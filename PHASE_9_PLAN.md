@@ -5,7 +5,7 @@
 
 ---
 
-## Status: In Progress (Phase 9.0 complete)
+## Status: In Progress (Phase 9.1 complete)
 
 **Goal:** A modern, intuitive web dashboard that enables non-technical users to manage all aspects of the Raven system — IMAP accounts, emails, categories, routing rules, external entities, and observability — without needing to interact with the API directly.
 
@@ -470,12 +470,29 @@ Set-Cookie: raven_session=<token>; HttpOnly; Secure; SameSite=Strict; Path=/; Ma
 - **`adminApiKeys` made optional** — systems using only session auth don't need to set `ADMIN_API_KEYS`
 - **bcryptjs over native bcrypt** — pure JavaScript avoids Alpine Linux / Docker native compilation issues with minimal performance impact (admin login volume is low)
 
+### Post-Implementation Review (vs. `vue_best_practices.md`)
+
+**Verdict: Excellent. No critical issues. All OWASP Top 10 categories pass.**
+
+Full review conducted against `vue_best_practices.md` Section 12 (Security) and the Phase 9.0 plan specification. Zero deviations from plan. 39 new tests passing. All cryptographic practices are sound (bcrypt passwords, HMAC session tokens, `crypto.randomBytes(32)` entropy, `crypto.timingSafeEqual` for API key comparison).
+
+**Actionable recommendations for Phase 9.1 (frontend integration):**
+
+| # | Area | Current | Recommendation | Best Practices Ref | Priority |
+|---|---|---|---|---|---|
+| 1 | **Cookie prefix** | `raven_session` | Use `__Host-raven_session` — browser-enforced: must be `Secure`, no `Domain`, `Path=/` (all already met). Provides defense-in-depth against cookie injection. | Section 12.2, line 949 | Medium |
+| 2 | **Session TTL** | 24 hours (default) | Consider 8 hours for admin sessions — shorter TTL reduces window of session theft. Admin dashboards rarely need day-long sessions. | Section 12.2, line 958 | Low |
+| 3 | **SameSite policy** | `Strict` | Evaluate switching to `Lax` when Nuxt frontend is integrated — `Strict` blocks the session cookie when users click links to the dashboard from external sources (email, Slack, etc.), forcing a re-login. `Lax` blocks cross-site POST (CSRF protection) while allowing GET navigation. Decision depends on whether admins are sent dashboard links externally. | Section 12.2, line 956 | Medium |
+| 4 | **Bcrypt cost factor** | 12 (~250ms) | Acceptable for admin UI. Consider upgrading to 14 after load testing if performance allows. Not urgent — admin login volume is low. | N/A | Low |
+
+**No code changes required for Phase 9.0.** Items 1–3 are configuration decisions to finalize during Phase 9.1 frontend integration. Item 4 is a future consideration.
+
 ---
 ---
 
 # PHASE 9.1 — Project Scaffolding & Layout Shell
 
-**Status:** Planned
+**Status:** Complete
 **Depends on:** Phase 9.0 complete
 **Blocks:** Phases 9.2–9.7
 
@@ -562,21 +579,108 @@ Set-Cookie: raven_session=<token>; HttpOnly; Secure; SameSite=Strict; Path=/; Ma
 
 ### Acceptance Criteria
 
-- [ ] `cd ui && npm install && npm run dev` starts the Nuxt dev server
-- [ ] Login page renders and submits credentials to `POST /api/auth/login`
-- [ ] Successful login stores user in Pinia and navigates to `/dashboard`
-- [ ] Failed login shows error message (no credential distinction)
-- [ ] Navigating to `/dashboard/*` without auth redirects to `/login`
-- [ ] `/api/auth/me` is called on page load to verify session
-- [ ] Logout clears session and redirects to login
-- [ ] Sidebar shows all navigation items with correct icons
-- [ ] Admin Users nav item only visible when `user.role === 'SUPER_ADMIN'`
-- [ ] Dark mode toggle works and persists across page reloads
-- [ ] Sidebar collapses on mobile breakpoints
-- [ ] Toast notifications display on API errors (401, 403, server errors)
-- [ ] Loading skeleton components render correctly
-- [ ] ~10 component tests pass
-- [ ] `npm run build` produces a successful production build
+- [x] `cd ui && npm install && npm run dev` starts the Nuxt dev server (port 3001)
+- [x] Login page renders and submits credentials to `POST /api/auth/login`
+- [x] Successful login stores user in Pinia and navigates to `/dashboard`
+- [x] Failed login shows error message (no credential distinction)
+- [x] Navigating to `/dashboard/*` without auth redirects to `/login`
+- [x] `/api/auth/me` is called on page load to verify session
+- [x] Logout clears session and redirects to login
+- [x] Sidebar shows all navigation items with correct icons
+- [x] Admin Users nav item only visible when `user.role === 'SUPER_ADMIN'`
+- [x] Dark mode toggle works and persists across page reloads
+- [x] Sidebar collapses on mobile breakpoints (Sheet-based mobile sidebar)
+- [x] Toast notifications display on API errors (401, 403, server errors)
+- [x] Loading skeleton components render correctly
+- [x] ~10 component tests pass (20 tests across 4 test files)
+- [x] `npm run build` produces a successful production build
+
+### Files Reference
+
+**New Files (~40 + ~84 shadcn-vue generated):**
+
+| File | Purpose |
+|---|---|
+| `ui/nuxt.config.ts` | Nuxt 4 config (devServer 3001, modules, devProxy, colorMode, shadcn) |
+| `ui/tsconfig.json` | TypeScript strict mode extending Nuxt generated config |
+| `ui/vitest.config.ts` | Vitest config (happy-dom, aliases, setup file) |
+| `ui/components.json` | shadcn-vue component config |
+| `ui/.prettierrc` | Shared Prettier config (copy from root) |
+| `ui/app/app.vue` | Root component (NuxtLayout, NuxtPage, Toaster) |
+| `ui/app/assets/css/tailwind.css` | Arctic Frost palette CSS variables (light + dark) |
+| `ui/app/lib/utils.ts` | `cn()` utility (clsx + tailwind-merge) |
+| `ui/app/types/api.ts` | ApiResponse, ApiListResponse, ApiError interfaces |
+| `ui/app/types/auth.ts` | AdminRole as const, AuthUser, hasMinimumRole |
+| `ui/app/types/index.ts` | Barrel export |
+| `ui/app/composables/useApi.ts` | $fetch wrapper (credentials: include, 401/403 handling) |
+| `ui/app/composables/useAppToast.ts` | vue-sonner toast wrapper |
+| `ui/app/stores/auth.ts` | Pinia auth store (login, logout, fetchMe, clearSession) |
+| `ui/app/stores/ui.ts` | UI preferences store (sidebarCollapsed) |
+| `ui/app/middleware/auth.global.ts` | Global auth guard middleware |
+| `ui/app/middleware/super-admin.ts` | Named SUPER_ADMIN role middleware |
+| `ui/app/layouts/default.vue` | Main layout (sidebar + topbar + content + mobile sheet) |
+| `ui/app/layouts/auth.vue` | Minimal centered layout for login |
+| `ui/app/components/layout/AppSidebar.vue` | Sidebar nav (9 items, role-based, active highlighting) |
+| `ui/app/components/layout/AppTopBar.vue` | Top bar (dark mode, user dropdown, mobile trigger) |
+| `ui/app/components/layout/AppBreadcrumb.vue` | Route-based breadcrumbs |
+| `ui/app/components/shared/LoadingSkeleton.vue` | Configurable skeleton (lines/card/table) |
+| `ui/app/components/shared/EmptyState.vue` | Empty state with optional CTA |
+| `ui/app/components/shared/ConfirmDialog.vue` | AlertDialog wrapper (confirm/cancel, danger variant) |
+| `ui/app/components/shared/StatusBadge.vue` | Color-coded status badges |
+| `ui/app/components/shared/RequireRole.vue` | Scoped slot role gate (hide/disable) |
+| `ui/app/pages/index.vue` | Root redirect to /dashboard |
+| `ui/app/pages/login.vue` | Login form (Zod + VeeValidate) |
+| `ui/app/pages/dashboard/index.vue` | Dashboard welcome page with stat cards |
+| `ui/app/pages/dashboard/imap-accounts/index.vue` | Placeholder |
+| `ui/app/pages/dashboard/emails/index.vue` | Placeholder |
+| `ui/app/pages/dashboard/child-emails/index.vue` | Placeholder |
+| `ui/app/pages/dashboard/categories/index.vue` | Placeholder |
+| `ui/app/pages/dashboard/routing-rules/index.vue` | Placeholder |
+| `ui/app/pages/dashboard/external-entities/index.vue` | Placeholder |
+| `ui/app/pages/dashboard/health.vue` | Placeholder |
+| `ui/app/pages/dashboard/admin-users/index.vue` | Placeholder (super-admin middleware) |
+| `ui/app/test-setup.ts` | Nuxt auto-import mocks for Vitest |
+| `ui/app/components/layout/__tests__/AppSidebar.test.ts` | 4 tests |
+| `ui/app/components/shared/__tests__/StatusBadge.test.ts` | 5 tests |
+| `ui/app/components/shared/__tests__/ConfirmDialog.test.ts` | 4 tests |
+| `ui/app/stores/__tests__/auth.test.ts` | 7 tests |
+| `ui/app/components/ui/*` | ~84 shadcn-vue generated primitives |
+
+**Modified Files (1):**
+
+| File | Change |
+|---|---|
+| `.gitignore` | Added `ui/.nuxt/`, `ui/.output/`, `ui/node_modules/` |
+
+### Post-Implementation Review (vs. `vue_best_practices.md`)
+
+**Verdict: Fully compliant. 20 tests passing. Production build succeeds.**
+
+| Rule | Compliance |
+|---|---|
+| `<script setup lang="ts">` only | All 17 custom components use `<script setup lang="ts">` |
+| Typed props/emits | `defineProps<{}>()` and `defineEmits<{}>()` everywhere |
+| `as const` enums | `AdminRole` as const object, not TS enum |
+| Composable naming | `useApi`, `useAppToast` — all prefixed with `use` |
+| Readonly state | Pinia stores return `readonly(user)`, `readonly(sidebarCollapsed)` |
+| Setup store syntax | All Pinia stores use function (setup) form |
+| No direct API from components | Components use store actions or composables |
+| Auth middleware | Global `auth.global.ts` on all routes |
+| Role-based UI | `v-if="auth.isSuperAdmin"` hides Admin Users nav |
+| `credentials: 'include'` | Set in `useApi` composable and auth store `$fetch` calls |
+| Layered error handling | useApi → composable → component → NuxtErrorBoundary |
+| `data-testid` selectors | All testable elements use `data-testid` |
+| No snapshot tests | Only behavioral assertions in all 20 tests |
+| No `v-html` | Not used in Phase 9.1 |
+| NuxtLink for navigation | All internal links use `<NuxtLink>` |
+| Computed over methods | Derived data uses `computed()` |
+| `:key` with stable IDs | `v-for` uses item values, never index |
+
+**Key architectural decisions:**
+- Auth store uses `$fetch` directly (not `useApi`) to avoid circular dependency
+- Dev proxy forwards `/api/**` and `/health/**` from port 3001 → 3000 for cookie compatibility
+- Mobile sidebar uses shadcn-vue `<Sheet>` component (slide-in drawer)
+- ConfirmDialog wraps `<AlertDialog>` with emit-based API (confirm/cancel events)
 
 ---
 ---
