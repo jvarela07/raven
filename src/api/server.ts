@@ -2,6 +2,7 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
+import fastifyCookie from '@fastify/cookie';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import type { AppConfig } from '../config/app-config.js';
@@ -13,6 +14,7 @@ import type {
   EmailIngestionService,
   ImapConnectionManager,
   EmailRetentionService,
+  AdminUserService,
 } from '../application/services/index.js';
 import type {
   ImapAccountRepository,
@@ -37,6 +39,7 @@ export interface ServerDependencies {
   scopedEmailAccessService: ScopedEmailAccessService;
   emailIngestionService: EmailIngestionService;
   connectionManager: ImapConnectionManager;
+  adminUserService: AdminUserService;
 
   // Retention
   emailRetentionService: EmailRetentionService;
@@ -74,6 +77,11 @@ export async function createServer(deps: ServerDependencies): Promise<FastifyIns
   // --- Plugins ---
   await app.register(cors, {
     origin: deps.config.nodeEnv === 'production' ? false : true,
+    credentials: true,
+  });
+
+  await app.register(fastifyCookie, {
+    secret: deps.config.encryption.key.slice(0, 32),
   });
 
   await app.register(helmet, {

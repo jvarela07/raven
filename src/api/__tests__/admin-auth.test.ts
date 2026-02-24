@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import type { FastifyInstance } from 'fastify';
-import { createTestServer, ADMIN_AUTH_HEADER, type TestDeps } from './helpers.js';
+import { createTestServer, createMockConfig, ADMIN_AUTH_HEADER, type TestDeps } from './helpers.js';
 
 describe('Admin authentication', () => {
   let server: FastifyInstance;
@@ -61,15 +61,7 @@ describe('Admin authentication', () => {
 
   it('should support multiple admin keys', async () => {
     const { server: multiKeyServer } = await createTestServer({
-      config: {
-        nodeEnv: 'test',
-        port: 3000,
-        logLevel: 'error',
-        database: { url: 'postgresql://test:test@localhost:5432/test' },
-        encryption: { key: 'a'.repeat(64) },
-        apiKeySalt: 'test-salt',
-        adminApiKeys: ['key_one', 'key_two'],
-      },
+      config: createMockConfig({ adminApiKeys: ['key_one', 'key_two'] }),
     });
 
     const response = await multiKeyServer.inject({

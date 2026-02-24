@@ -18,3 +18,7 @@ export { DispatchStatus } from './rule-dispatch-log.js';
 export type { CategoryEntityAccess } from './category-entity-access.js';
 
 export type { AuditLog, CreateAuditLogInput } from './audit-log.js';
+
+export type { AdminUser, CreateAdminUserInput, UpdateAdminUserInput } from './admin-user.js';
+
+export type { AdminSession } from './admin-session.js';

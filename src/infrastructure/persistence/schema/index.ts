@@ -13,3 +13,5 @@ export { categoryEntityAccess, accessStatusEnum } from './category-entity-access
 export { routingRules } from './routing-rules.js';
 export { ruleDispatchLogs, dispatchStatusEnum } from './rule-dispatch-logs.js';
 export { auditLogs } from './audit-logs.js';
+export { adminUsers, adminRoleEnum } from './admin-users.js';
+export { adminSessions } from './admin-sessions.js';

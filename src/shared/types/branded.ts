@@ -16,6 +16,8 @@ export type ExternalEntityId = Brand<string, 'ExternalEntityId'>;
 export type RuleDispatchLogId = Brand<string, 'RuleDispatchLogId'>;
 export type CorrelationId = Brand<string, 'CorrelationId'>;
 export type AuditLogId = Brand<string, 'AuditLogId'>;
+export type AdminUserId = Brand<string, 'AdminUserId'>;
+export type AdminSessionId = Brand<string, 'AdminSessionId'>;
 
 export function createImapAccountId(id: string): ImapAccountId {
   return id as ImapAccountId;
@@ -51,4 +53,12 @@ export function createCorrelationId(id: string): CorrelationId {
 
 export function createAuditLogId(id: string): AuditLogId {
   return id as AuditLogId;
+}
+
+export function createAdminUserId(id: string): AdminUserId {
+  return id as AdminUserId;
+}
+
+export function createAdminSessionId(id: string): AdminSessionId {
+  return id as AdminSessionId;
 }

@@ -99,7 +99,7 @@ export function externalEntityRoutes(
       createExternalEntityId(id),
       createCategoryId(categoryId),
       body.status,
-      'admin',
+      request.authContext?.type === 'admin' ? request.authContext.username : 'unknown',
       createCorrelationId(request.correlationId),
     );
 

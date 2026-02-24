@@ -6,3 +6,5 @@ export { PostgresExternalEntityRepository } from './postgres-external-entity-rep
 export { PostgresRoutingRuleRepository } from './postgres-routing-rule-repository.js';
 export { PostgresDispatchLogRepository } from './postgres-dispatch-log-repository.js';
 export { PostgresAuditLogRepository } from './postgres-audit-log-repository.js';
+export { PostgresAdminUserRepository } from './postgres-admin-user-repository.js';
+export { PostgresAdminSessionRepository } from './postgres-admin-session-repository.js';

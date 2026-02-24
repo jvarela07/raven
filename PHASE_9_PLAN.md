@@ -1,0 +1,1115 @@
+# Phase 9: Web UI — Nuxt 4 Admin Dashboard
+
+> Broken into 9 implementable sub-phases with clear boundaries, ordered steps, and acceptance criteria.
+> Each phase is a standalone unit of work that can be committed and verified independently.
+
+---
+
+## Status: In Progress (Phase 9.0 complete)
+
+**Goal:** A modern, intuitive web dashboard that enables non-technical users to manage all aspects of the Raven system — IMAP accounts, emails, categories, routing rules, external entities, and observability — without needing to interact with the API directly.
+
+**Prerequisites:** Phases 0–8 complete (324 unit tests passing, all infrastructure in place).
+
+---
+
+## Tech Stack
+
+- **Framework:** Nuxt 4 (Vue 3 Composition API, server routes, auto-imports)
+- **Language:** TypeScript (strict mode, shared tsconfig standards with backend)
+- **Styling:** Tailwind CSS 4 + shadcn-vue component library (accessible, composable primitives built on Radix Vue)
+- **State & Data Fetching:** `useFetch` / `useAsyncData` (Nuxt built-in SSR-aware data fetching), Pinia for client-side state, VeeValidate + Zod for form validation (reuse backend Zod schemas where possible)
+- **Auth:** Username/password login with bcrypt, DB-backed sessions via `Secure + HttpOnly + SameSite=Strict` cookies (HTTPS-only); CSRF protection via double-submit cookie
+- **Transport:** HTTPS enforced in production (redirect HTTP → HTTPS); `Strict-Transport-Security` (HSTS) header with `max-age=31536000; includeSubDomains`
+- **Testing:** Vitest + Vue Test Utils (unit/component), Playwright (E2E critical paths)
+- **Linting/Formatting:** ESLint (via `@nuxt/eslint` + accessibility rules), Prettier (shared config with backend)
+
+---
+
+## Color Palette — Arctic Frost (Light Mode, Modern Minimalist)
+
+| Role | Hex | Usage |
+|---|---|---|
+| BG | `#ffffff` | Page background |
+| Surface | `#f9fafb` | Sidebar, table headers, secondary areas |
+| Card | `#f3f4f6` | Card backgrounds, hover states |
+| Border | `#e5e7eb` | Dividers, card borders, input borders |
+| Text | `#111827` | Primary text, headings |
+| Muted | `#6b7280` | Secondary text, labels, placeholders |
+| Primary | `#2563eb` | Buttons, active nav, links |
+| Primary Dark | `#1d4ed8` | Primary hover/pressed states |
+| Success | `#16a34a` | Connected status, positive metrics |
+| Warning | `#d97706` | Retrying status, caution indicators |
+| Danger | `#dc2626` | Error status, destructive actions, dead letters |
+
+---
+
+## Dependency Graph
+
+```
+Phase 9.0 — Backend Auth System (MUST complete first)
+    │
+    ▼
+Phase 9.1 — Scaffolding & Layout Shell (login, navigation, auth middleware)
+    │
+    ├──▶ Phase 9.2 — IMAP Account Management ──┐
+    ├──▶ Phase 9.3 — Email Browser              │
+    ├──▶ Phase 9.4 — Child Email & Categories   ├──▶ Phase 9.8 — Polish & Production
+    ├──▶ Phase 9.5 — Routing Rules Management   │
+    ├──▶ Phase 9.6 — External Entity Management │
+    └──▶ Phase 9.7 — Health & Observability  ───┘
+```
+
+**Parallelization:** Sub-phases 9.2–9.7 are independent and can be developed in any order once 9.1 is complete. Phase 9.8 is a final pass across all pages.
+
+---
+
+## Estimated Scope
+
+| Sub-Phase | New Files (approx) | Tests (approx) | Key Risk |
+|---|---|---|---|
+| 9.0 — Backend Auth | ~15 new + ~10 modified | ~35 unit tests | Password security, session management correctness, backward compat |
+| 9.1 — Scaffolding | ~15 files | ~10 component tests | Auth flow integration, cookie handling cross-origin in dev |
+| 9.2 — IMAP Accounts | ~8 files | ~6 component tests | Form complexity (polling strategy conditional fields) |
+| 9.3 — Email Browser | ~8 files | ~6 component tests | HTML email sandboxing, search performance |
+| 9.4 — Child Emails & Categories | ~10 files | ~8 component tests | Bulk assignment UX, many-to-many relationship display |
+| 9.5 — Routing Rules | ~10 files | ~8 component tests | Match criteria builder complexity, template editor |
+| 9.6 — External Entities | ~8 files | ~6 component tests | One-time API key display, access matrix UX |
+| 9.7 — Health & Observability | ~8 files | ~5 component tests | Real-time refresh, metric display |
+| 9.8 — Polish | ~5 files | ~8 E2E tests | Accessibility audit, cross-browser testing |
+| **Total** | **~85 files** | **~90 tests** | |
+
+---
+---
+
+# PHASE 9.0 — Backend Authentication System
+
+**Status:** Complete
+**Depends on:** Phases 0–8 complete
+**Blocks:** All subsequent Phase 9 sub-phases
+
+**Goal:** Replace the identity-less API-key admin auth with a full username/password system supporting multiple admin users with roles, DB-backed sessions for the web UI, while preserving the existing Bearer token API-key auth as a backward-compatible fallback for scripts and automation.
+
+**New Backend Dependencies:**
+- `bcryptjs` + `@types/bcryptjs` — pure JS bcrypt (avoids Alpine/Docker native build issues)
+- `@fastify/cookie` — cookie parsing for session tokens
+
+---
+
+### Session Strategy Decision
+
+**Decision: Database-backed opaque session tokens stored in HttpOnly cookies.**
+
+Rationale:
+- JWTs cannot be revoked server-side without a blacklist (which is effectively a session store anyway)
+- The project already has Drizzle + Postgres; adding an `admin_sessions` table is trivial
+- Opaque tokens (crypto.randomBytes) are simple, revocable, and do not leak claims to the client
+- HttpOnly + Secure + SameSite=Strict cookies are the safest mechanism for browser-based UIs
+- Session expiry is a simple row TTL check (no clock-skew issues like JWT)
+- A scheduled task can reuse the existing `SchedulerService` to purge expired sessions
+
+---
+
+### Implementation Steps
+
+#### Step 1: Install dependencies
+
+```bash
+npm install bcryptjs @fastify/cookie
+npm install -D @types/bcryptjs
+```
+
+#### Step 2: Domain Layer (types, entities, interfaces)
+
+**2a. Branded types** — modify `src/shared/types/branded.ts`:
+- Add `AdminUserId`, `AdminSessionId` branded types + factory functions (`createAdminUserId`, `createAdminSessionId`)
+
+**2b. Admin role value object** — new file `src/domain/value-objects/admin-role.ts`:
+- `AdminRole` enum with `SUPER_ADMIN` and `VIEWER` values
+- Following the same pattern as `AccessStatus` in `src/domain/value-objects/access-status.ts`
+
+**2c. Admin user entity** — new file `src/domain/entities/admin-user.ts`:
+```typescript
+interface AdminUser {
+  readonly id: AdminUserId;
+  readonly username: string;
+  readonly passwordHash: string;
+  readonly role: AdminRole;
+  readonly isActive: boolean;
+  readonly lastLoginAt: Date | null;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+}
+
+interface CreateAdminUserInput {
+  readonly username: string;
+  readonly role: AdminRole;
+}
+
+interface UpdateAdminUserInput {
+  readonly username?: string;
+  readonly role?: AdminRole;
+  readonly isActive?: boolean;
+}
+```
+
+**2d. Admin session entity** — new file `src/domain/entities/admin-session.ts`:
+```typescript
+interface AdminSession {
+  readonly id: AdminSessionId;
+  readonly adminUserId: AdminUserId;
+  readonly tokenHash: string;
+  readonly expiresAt: Date;
+  readonly createdAt: Date;
+  readonly lastAccessedAt: Date;
+  readonly ipAddress: string | null;
+  readonly userAgent: string | null;
+}
+```
+
+**2e. Repository interfaces** — two new files in `src/domain/repositories/`:
+
+`admin-user-repository.ts`:
+- `findById(id)`, `findByUsername(username)`, `findAll()`, `create(input)`, `update(id, input)`, `updatePassword(id, passwordHash)`, `updateLastLogin(id)`, `delete(id)`, `count()`
+
+`admin-session-repository.ts`:
+- `findByTokenHash(tokenHash)`, `create(input)`, `updateLastAccessed(id)`, `delete(id)`, `deleteByUserId(userId)`, `deleteExpired()`
+
+**2f. Error classes** — modify `src/shared/errors/domain-errors.ts`:
+- `AdminUserNotFoundError` (code: `ADMIN_USER_NOT_FOUND`)
+- `InvalidCredentialsError` (code: `INVALID_CREDENTIALS`) — generic message, no distinction between "user not found" and "wrong password"
+- `InsufficientPermissionsError` (code: `INSUFFICIENT_PERMISSIONS`)
+- `SessionExpiredError` (code: `SESSION_EXPIRED`)
+
+**2g. Update barrel exports** — update all relevant `index.ts` files to export new types/entities/repos.
+
+#### Step 3: Infrastructure Layer (hashing, schema, repositories)
+
+**3a. Password hashing port** — new file `src/application/ports/password-hash-service.ts`:
+```typescript
+interface PasswordHashService {
+  hash(password: string): Promise<string>;
+  verify(password: string, hash: string): Promise<boolean>;
+}
+```
+
+Kept separate from `ApiKeyHashService` because:
+- bcrypt is async (CPU-intensive, thread pool) while HMAC is sync
+- bcrypt has its own per-hash salt; HMAC uses a global salt
+- Fundamentally different use cases (password storage vs. API-key lookup)
+
+**3b. BcryptPasswordHashService** — new file `src/infrastructure/encryption/bcrypt-password-hash-service.ts`:
+- Uses `bcryptjs` with cost factor 12
+- Implements `PasswordHashService` interface
+
+**3c. Database schema** — two new files in `src/infrastructure/persistence/schema/`:
+
+`admin-users.ts`:
+- `admin_role` pgEnum (`SUPER_ADMIN`, `VIEWER`)
+- `admin_users` table: `id` (UUID PK), `username` (varchar 255, unique), `password_hash` (varchar 512), `role` (admin_role enum, default VIEWER), `is_active` (boolean, default true), `last_login_at` (timestamp nullable), `created_at`, `updated_at`
+- Index on `username`
+
+`admin-sessions.ts`:
+- `admin_sessions` table: `id` (UUID PK), `admin_user_id` (UUID FK → admin_users, cascade delete), `token_hash` (varchar 512, unique), `expires_at` (timestamp), `created_at`, `last_accessed_at`, `ip_address` (varchar 45), `user_agent` (varchar 512)
+- Indexes on `token_hash`, `admin_user_id`, `expires_at`
+
+**3d. Generate migration:** Run `npm run db:generate` to produce SQL migration 0004.
+
+**3e. Repository implementations** — two new files in `src/infrastructure/persistence/repositories/`:
+
+`postgres-admin-user-repository.ts`:
+- Follows the exact pattern from `postgres-external-entity-repository.ts`
+- Constructor `(db: Database, logger: Logger)`, UUIDv7 IDs, `toDomain()` mapper, optional `tx?: DbClient`
+
+`postgres-admin-session-repository.ts`:
+- Same pattern; `deleteExpired()` uses `lt(adminSessions.expiresAt, new Date())`
+
+#### Step 4: Application Service
+
+**AdminUserService** — new file `src/application/services/admin-user-service.ts`:
+
+Constructor dependencies: `adminUserRepository`, `adminSessionRepository`, `auditLogRepository`, `passwordHashService`, `apiKeyHashService`, `sessionConfig`, `logger`
+
+**User CRUD methods** (all with audit logging):
+- `createUser(input, plainPassword, actorUsername)` — validate password (min 12 chars), bcrypt hash, persist, audit log
+- `getUser(id)`, `listUsers()`, `updateUser(id, input, actorUsername)`, `deleteUser(id, actorUsername)`
+- `changePassword(id, newPassword, actorUsername)` — bcrypt hash, update, invalidate all sessions for the user, audit log
+
+**Authentication methods:**
+- `login(username, password, ipAddress?, userAgent?)`:
+  1. Find user by username → throw `InvalidCredentialsError` if not found or inactive
+  2. Verify password with bcrypt → throw `InvalidCredentialsError` if wrong
+  3. Generate 32-byte random session token
+  4. Hash token with HMAC (via `apiKeyHashService.hashApiKey()`) for DB storage — HMAC is fast for O(1) lookup, unlike bcrypt
+  5. Store session in DB with expiry (`Date.now() + ttlHours * 3600000`)
+  6. Update `lastLoginAt` on user
+  7. Audit log the login
+  8. Return `{ token, user }` — plaintext token goes into the HttpOnly cookie
+
+- `validateSession(token)`:
+  1. Hash token with HMAC → query `findByTokenHash()`
+  2. If not found → throw `InvalidCredentialsError`
+  3. If expired → delete session, throw `SessionExpiredError`
+  4. Find user by `adminUserId` → if not found or inactive → throw `InvalidCredentialsError`
+  5. Touch `lastAccessedAt` (fire and forget)
+  6. Return `{ user, session }`
+
+- `logout(token)` — delete session by token hash
+
+**Maintenance methods:**
+- `purgeExpiredSessions()` — calls `adminSessionRepository.deleteExpired()`, registered with `SchedulerService`
+- `ensureDefaultAdminExists(username, password)` — only if `adminUserRepository.count() === 0`, creates a `SUPER_ADMIN` user, logs a warning to change password immediately
+
+**Key design**: Session tokens hashed with HMAC (fast, for DB lookup by indexed unique column). Passwords hashed with bcrypt (slow, for security). Two different hashing strategies for two different security needs.
+
+#### Step 5: Configuration
+
+**Modify** `src/config/app-config.ts`:
+
+Add to Zod schema:
+```
+session.ttlHours         — SESSION_TTL_HOURS (default 24, range 1–720)
+session.cookieName        — SESSION_COOKIE_NAME (default 'raven_session')
+session.cookieSecure      — SESSION_COOKIE_SECURE (default true)
+session.purgeIntervalMs   — SESSION_PURGE_INTERVAL_MS (default 3600000 = 1hr)
+adminSeed.username        — ADMIN_SEED_USERNAME (default 'admin')
+adminSeed.password        — ADMIN_SEED_PASSWORD (default '' = no seed)
+```
+
+Make `adminApiKeys` optional (default empty array) so the system can start with session auth only. Currently it requires at least one key — change `z.string().min(1)` to `z.string().default('').transform(...)`.
+
+#### Step 6: API Layer
+
+**6a. Fastify type augmentation** — modify `src/api/types/fastify.d.ts`:
+```typescript
+authContext?:
+  | {
+      type: 'admin';
+      userId: AdminUserId | null;  // null for API-key auth (no identity)
+      username: string;            // 'api-key' for API-key auth
+      role: AdminRole;             // SUPER_ADMIN for API-key auth
+    }
+  | { type: 'entity'; entity: ExternalEntity };
+```
+
+**6b. Cookie plugin** — modify `src/api/server.ts`:
+- Register `@fastify/cookie` with signing secret derived from encryption key
+- Add `credentials: true` to CORS config for cross-origin cookie sending
+
+**6c. Admin auth middleware rewrite** — modify `src/api/middleware/admin-auth.ts`:
+
+Dual-strategy authentication:
+1. **Session cookie first** (for web UI): extract cookie by name → `adminUserService.validateSession()` → set authContext with identity and role
+2. **Bearer token fallback** (for scripts/automation): existing HMAC hash comparison → set authContext with `userId: null`, `username: 'api-key'`, `role: SUPER_ADMIN`
+3. Both fail → 401
+
+Changes from sync `done()` callback to async (Fastify supports both).
+
+**6d. Role authorization middleware** — new file `src/api/middleware/require-role.ts`:
+- `requireRole(minimumRole: AdminRole)` preHandler hook
+- Role hierarchy: `SUPER_ADMIN` (100) > `VIEWER` (10)
+- Returns 403 if user's role level < required level
+- Usage: write routes get `requireRole(SUPER_ADMIN)`, read routes work for any admin
+
+**6e. Error handler mapping** — modify `src/api/plugins/error-handler.ts`:
+- `ADMIN_USER_NOT_FOUND` → 404
+- `INVALID_CREDENTIALS` → 401
+- `INSUFFICIENT_PERMISSIONS` → 403
+- `SESSION_EXPIRED` → 401
+
+**6f. Zod schemas** — new file `src/api/schemas/admin-users.ts`:
+- `createAdminUserSchema`: username (3–255 chars, alphanumeric + `_.-`), password (12–128 chars), role enum
+- `updateAdminUserSchema`: all fields optional
+- `changePasswordSchema`: newPassword (12–128 chars)
+
+**6g. Auth routes** — new file `src/api/routes/auth.ts` (prefix `/api/auth`, NO admin auth):
+
+| Method | Path | Description | Rate Limit |
+|---|---|---|---|
+| `POST` | `/api/auth/login` | Validate credentials, set HttpOnly session cookie, return user info | 10/min |
+| `POST` | `/api/auth/logout` | Clear session + cookie | - |
+| `GET` | `/api/auth/me` | Validate session, return current user (for Nuxt page load check) | - |
+
+Login response sets cookie:
+```
+Set-Cookie: raven_session=<token>; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=86400
+```
+
+**6h. Admin user management routes** — new file `src/api/routes/admin-users.ts` (prefix `/api/admin-users`, admin auth + `SUPER_ADMIN` role):
+
+| Method | Path | Description |
+|---|---|---|
+| `POST` | `/api/admin-users` | Create admin user (returns user without password) |
+| `GET` | `/api/admin-users` | List all admin users |
+| `GET` | `/api/admin-users/:id` | Get admin user |
+| `PUT` | `/api/admin-users/:id` | Update username/role/isActive |
+| `DELETE` | `/api/admin-users/:id` | Delete admin user |
+| `PUT` | `/api/admin-users/:id/password` | Change password (super_admin or self) |
+
+**6i. Route registration** — modify `src/api/routes/index.ts`:
+- Register auth routes at `/api/auth` (no admin auth)
+- Register admin-user routes at `/api/admin-users` under admin-auth scope
+- Pass `adminUserService` to `createAdminAuth()`
+
+**6j. Actor identity fix** — modify all existing admin routes that pass hardcoded `'admin'` as actor:
+- Use `request.authContext.username` instead
+- Specifically `src/api/routes/external-entities.ts` and any others
+
+#### Step 7: DI Wiring
+
+**Modify** `src/main.ts`:
+1. Instantiate `BcryptPasswordHashService`
+2. Instantiate `PostgresAdminUserRepository(db, logger)`
+3. Instantiate `PostgresAdminSessionRepository(db, logger)`
+4. Instantiate `AdminUserService(adminUserRepo, adminSessionRepo, auditLogRepo, passwordHashService, apiKeyHashService, sessionConfig, logger)`
+5. If `ADMIN_SEED_PASSWORD` is set → call `ensureDefaultAdminExists()`
+6. Register `'admin-session-purge'` task with `SchedulerService`
+7. Pass `adminUserService` + repos to `createServer()`
+
+**Modify** `src/api/server.ts` — add to `ServerDependencies`: `adminUserService`, `adminUserRepository`, `adminSessionRepository`
+
+#### Step 8: Tests
+
+**New unit tests (~35):**
+
+| File | Tests | Coverage |
+|---|---|---|
+| `src/infrastructure/encryption/__tests__/bcrypt-password-hash-service.test.ts` | ~4 | hash, verify correct, verify incorrect, different hashes for same password |
+| `src/application/services/__tests__/admin-user-service.test.ts` | ~15 | createUser, login success/failure, inactive user blocked, session validation, session expiry, logout, password change invalidates sessions, seed logic (creates when empty, skips when exists), audit logging |
+| `src/api/__tests__/auth.test.ts` | ~8 | login success (cookie set), login invalid credentials, login rate limiting, logout (cookie cleared), /me with valid session, /me with expired session, /me without cookie |
+| `src/api/__tests__/admin-users.test.ts` | ~8 | CRUD operations, role enforcement (viewer blocked from mutations), password change (self vs admin), delete self prevention |
+
+**Modified tests:**
+- `src/api/__tests__/admin-auth.test.ts` — add session cookie auth tests alongside existing API key tests
+
+**Test helpers** — modify `src/api/__tests__/helpers.ts`:
+- Add mock `AdminUserService`, `AdminUserRepository`, `AdminSessionRepository`
+- Add `TEST_SESSION_TOKEN` constant and cookie header utility
+- Existing `ADMIN_API_KEY` and `ADMIN_AUTH_HEADER` constants continue to work
+
+---
+
+### Acceptance Criteria
+
+- [x] `npm install` succeeds with new dependencies (`bcryptjs`, `@fastify/cookie`)
+- [x] Database migration 0004 generates and applies cleanly
+- [x] `POST /api/auth/login` with valid credentials returns user info + sets `HttpOnly` session cookie
+- [x] `POST /api/auth/login` with invalid credentials returns 401 (no distinction between user not found vs wrong password)
+- [x] `GET /api/auth/me` with valid session cookie returns current user
+- [x] `GET /api/auth/me` with expired/invalid/missing cookie returns 401
+- [x] `POST /api/auth/logout` clears session from DB and clears cookie
+- [x] All existing admin API routes work with both session cookies AND Bearer API keys (backward compat)
+- [x] `VIEWER` role users can read but cannot create/update/delete (403 on mutations)
+- [x] `SUPER_ADMIN` role users have full access
+- [x] Admin user CRUD endpoints work (create, list, get, update, delete, change password)
+- [x] Password change invalidates all sessions for that user
+- [x] Default admin seed creates user when table is empty, skips when user exists
+- [x] Session purge scheduled task runs and cleans expired sessions
+- [x] `adminApiKeys` config is now optional (empty array default)
+- [x] All existing tests continue to pass (backward compatibility)
+- [x] ~35 new unit tests pass (39 new tests)
+- [x] `npm test` passes with 0 failures (363 passing, 8 pre-existing integration test skips due to no DB)
+
+### Files Reference
+
+**New Files (16):**
+
+| File | Purpose |
+|---|---|
+| `src/domain/value-objects/admin-role.ts` | AdminRole enum |
+| `src/domain/entities/admin-user.ts` | AdminUser, CreateAdminUserInput, UpdateAdminUserInput |
+| `src/domain/entities/admin-session.ts` | AdminSession entity |
+| `src/domain/repositories/admin-user-repository.ts` | AdminUserRepository interface |
+| `src/domain/repositories/admin-session-repository.ts` | AdminSessionRepository interface |
+| `src/application/ports/password-hash-service.ts` | PasswordHashService interface |
+| `src/application/services/admin-user-service.ts` | AdminUserService (auth, CRUD, sessions) |
+| `src/infrastructure/encryption/bcrypt-password-hash-service.ts` | BcryptPasswordHashService |
+| `src/infrastructure/persistence/schema/admin-users.ts` | admin_users + admin_role enum schema |
+| `src/infrastructure/persistence/schema/admin-sessions.ts` | admin_sessions schema |
+| `src/infrastructure/persistence/repositories/postgres-admin-user-repository.ts` | DB implementation |
+| `src/infrastructure/persistence/repositories/postgres-admin-session-repository.ts` | DB implementation |
+| `src/api/middleware/require-role.ts` | Role authorization middleware |
+| `src/api/routes/auth.ts` | Login/logout/me endpoints |
+| `src/api/routes/admin-users.ts` | Admin user CRUD endpoints |
+| `src/api/schemas/admin-users.ts` | Zod request schemas |
+
+**Modified Files (10+):**
+
+| File | Change |
+|---|---|
+| `src/shared/types/branded.ts` | Add AdminUserId, AdminSessionId |
+| `src/shared/errors/domain-errors.ts` | Add 4 error classes |
+| `src/config/app-config.ts` | Add session + adminSeed config, make adminApiKeys optional |
+| `src/api/types/fastify.d.ts` | Expand admin authContext with userId, username, role |
+| `src/api/middleware/admin-auth.ts` | Rewrite: dual-strategy (session + API key) |
+| `src/api/plugins/error-handler.ts` | Map new error codes to HTTP statuses |
+| `src/api/server.ts` | Register @fastify/cookie, update ServerDependencies, CORS credentials |
+| `src/api/routes/index.ts` | Register auth + admin-user routes |
+| `src/api/routes/external-entities.ts` | Use authContext.username instead of hardcoded 'admin' |
+| `src/main.ts` | Wire new services, seed logic, session purge scheduler |
+| Various barrel `index.ts` files | Export new types/entities/repos/services |
+
+### Nuxt UI Integration Contract
+
+| Nuxt Action | HTTP Request | Notes |
+|---|---|---|
+| Login form submit | `POST /api/auth/login` | Body: `{username, password}`. Response sets HttpOnly cookie automatically. |
+| Check auth on page load | `GET /api/auth/me` | Browser auto-sends cookie. Nuxt middleware calls this on SSR/navigation. |
+| Logout button | `POST /api/auth/logout` | Clears cookie server-side. Nuxt clears Pinia auth store. |
+| All admin API calls | Existing `/api/*` routes | Browser auto-sends cookie. `credentials: 'include'` in `useFetch`. |
+| Role check in UI | Read `user.role` from Pinia store | Hide/disable mutation controls for `VIEWER` role. |
+
+### Key Design Decisions
+
+- **bcrypt for passwords** (not HMAC) — purpose-built for password storage with adaptive cost factor; timing-safe by design; per-hash salt prevents rainbow tables
+- **HMAC for session tokens** — fast O(1) lookup by indexed unique column; one-way storage; session tokens are high-entropy random values that don't need slow hashing
+- **Two separate hashing strategies** — different security needs require different tools; passwords need to be slow to verify (brute-force resistance), session tokens need to be fast to look up (every request)
+- **API key auth preserved** — backward compatibility for scripts, CI/CD, and automation that already use `ADMIN_API_KEYS`; API key users get `SUPER_ADMIN` role with no identity tracking
+- **Session in DB** (not JWT) — revocable, no clock-skew issues, simple expiry check, no token size growth, server controls all state
+- **Default admin seed** — first-run experience: set `ADMIN_SEED_PASSWORD` env var to create the initial `super_admin` user; only runs when the `admin_users` table is empty
+- **`adminApiKeys` made optional** — systems using only session auth don't need to set `ADMIN_API_KEYS`
+- **bcryptjs over native bcrypt** — pure JavaScript avoids Alpine Linux / Docker native compilation issues with minimal performance impact (admin login volume is low)
+
+---
+---
+
+# PHASE 9.1 — Project Scaffolding & Layout Shell
+
+**Status:** Planned
+**Depends on:** Phase 9.0 complete
+**Blocks:** Phases 9.2–9.7
+
+**Goal:** Bootstrap the Nuxt 4 frontend application with authentication integration, layout system, navigation, and reusable UI primitives that all subsequent feature phases build on.
+
+---
+
+### Implementation Steps
+
+#### Step 1: Initialize Nuxt 4 project
+
+- Create `ui/` directory at project root (monorepo structure, separate `package.json`)
+- Initialize Nuxt 4 with TypeScript
+- Configure `nuxt.config.ts` with runtime config (`NUXT_PUBLIC_API_URL`)
+- Set up TypeScript strict mode, shared tsconfig standards with backend
+
+#### Step 2: Install and configure Tailwind CSS 4 + shadcn-vue
+
+- Install Tailwind CSS 4, configure with Arctic Frost color palette
+- Install and initialize shadcn-vue (Radix Vue primitives)
+- Create custom theme tokens (colors, typography, spacing, border radius)
+- Set up dark mode support via CSS variables
+
+#### Step 3: Build layout system
+
+- Default layout (`layouts/default.vue`) with:
+  - Sidebar navigation (collapsible)
+  - Top bar with user/session info (username, role badge)
+  - Breadcrumb system via `useRoute()`
+  - Main content area
+- Sidebar navigation items: IMAP Accounts, Emails, Child Emails, Categories, Routing Rules, External Entities, System Health
+- Admin Users section visible only for `SUPER_ADMIN` role
+- Icon + label for each section (Lucide icons via shadcn-vue)
+
+#### Step 4: Responsive design
+
+- Sidebar collapses to hamburger menu on mobile/tablet breakpoints
+- Responsive content layout (fluid grid)
+- Touch-friendly tap targets on mobile
+
+#### Step 5: Dark mode toggle
+
+- `useColorMode()` composable (system preference detection + manual override)
+- Persisted automatically (localStorage)
+- Toggle button in top bar
+
+#### Step 6: Auth integration
+
+- **Login page** (`pages/login.vue`): username + password form → `POST /api/auth/login` → backend sets `HttpOnly` session cookie → Nuxt stores returned user object in Pinia → `navigateTo('/dashboard')`
+- **Logout**: `POST /api/auth/logout` → backend clears session cookie → Nuxt clears auth store → `navigateTo('/login')`
+- **Auth store** (`stores/auth.ts`): Pinia store with `user` state (id, username, role), `isAuthenticated` getter, `isSuperAdmin` getter, `login()` action, `logout()` action, `fetchMe()` action
+- **Route middleware** (`middleware/auth.ts`): on every `/dashboard/**` navigation → `GET /api/auth/me` → if 401, redirect to `/login`. Cache the auth check in Pinia to avoid hitting `/me` on every client-side navigation (refresh on SSR or every 5 minutes).
+
+#### Step 7: API composable
+
+- `composables/useApi.ts`: typed wrapper around `useFetch` / `$fetch` with:
+  - `credentials: 'include'` (sends cookie cross-origin in dev)
+  - Handles 401 → redirect to login
+  - Handles 403 → "insufficient permissions" toast
+  - Standardized error parsing
+
+#### Step 8: Reusable UI primitives
+
+- Loading skeletons (reusable component)
+- `<NuxtErrorBoundary>` wrapper component
+- Toast notification system (success/error feedback on all mutations)
+- Confirmation dialog component (for destructive actions)
+- Empty state component (illustration + CTA)
+- Data table component (sortable, filterable, paginated — built on shadcn-vue Table)
+
+#### Step 9: Runtime config
+
+- `NUXT_PUBLIC_API_URL` (must be HTTPS in production)
+- `NUXT_SESSION_SECRET` (for any Nuxt-side cookie signing if needed)
+- `NUXT_ENFORCE_HTTPS` (default `true` in production)
+
+#### Step 10: Tests
+
+- Component tests: sidebar rendering, navigation active state, dark mode toggle, responsive collapse, role-based nav visibility
+- API client: request/response handling, 401 redirect, 403 toast, error parsing, credentials: include
+- Auth flow: login success/failure, session cookie sent automatically, /me check, protected route redirect, logout clears state
+
+---
+
+### Acceptance Criteria
+
+- [ ] `cd ui && npm install && npm run dev` starts the Nuxt dev server
+- [ ] Login page renders and submits credentials to `POST /api/auth/login`
+- [ ] Successful login stores user in Pinia and navigates to `/dashboard`
+- [ ] Failed login shows error message (no credential distinction)
+- [ ] Navigating to `/dashboard/*` without auth redirects to `/login`
+- [ ] `/api/auth/me` is called on page load to verify session
+- [ ] Logout clears session and redirects to login
+- [ ] Sidebar shows all navigation items with correct icons
+- [ ] Admin Users nav item only visible when `user.role === 'SUPER_ADMIN'`
+- [ ] Dark mode toggle works and persists across page reloads
+- [ ] Sidebar collapses on mobile breakpoints
+- [ ] Toast notifications display on API errors (401, 403, server errors)
+- [ ] Loading skeleton components render correctly
+- [ ] ~10 component tests pass
+- [ ] `npm run build` produces a successful production build
+
+---
+---
+
+# PHASE 9.2 — IMAP Account Management
+
+**Status:** Planned
+**Depends on:** Phase 9.1 complete
+**Blocks:** Phase 9.8
+
+**Goal:** Full CRUD UI for IMAP accounts with connection testing, polling triggers, and health visualization.
+
+---
+
+### Implementation Steps
+
+#### Step 1: List view page
+
+- Page: `/dashboard/imap-accounts` (`pages/dashboard/imap-accounts/index.vue`)
+- Data table with columns: name/host, email address, polling strategy, connection state (color-coded badge: green/yellow/red), last successful poll (relative time), error count
+- Sortable by name, state, last poll
+- Search/filter bar
+- Empty state: friendly illustration + "Add your first IMAP account" CTA
+
+#### Step 2: Detail view page
+
+- Page: `/dashboard/imap-accounts/[id]` (`pages/dashboard/imap-accounts/[id]/index.vue`)
+- Read-only summary card
+- Connection health timeline
+- Recent ingestion activity count
+- Linked child emails count
+
+#### Step 3: Create/Edit form
+
+- Pages: `/dashboard/imap-accounts/new`, `/dashboard/imap-accounts/[id]/edit`
+- Fields: host, port, TLS toggle, username, password (masked input, show/hide toggle), polling strategy (dropdown: INTERVAL / IDLE), polling interval slider (30s–10min, only shown for INTERVAL), fetch strategy (UNSEEN / ALL), retention TTL override (optional days input)
+- Zod validation with inline field errors
+- Write operations require `SUPER_ADMIN` role
+
+#### Step 4: Actions
+
+- Test Connection button: calls `POST /api/imap-accounts/:id/test`, shows spinner → success/failure toast
+- Trigger Poll button: calls `POST /api/imap-accounts/:id/poll`
+- Delete with confirmation dialog
+
+#### Step 5: Role-based access
+
+- `VIEWER` role sees all data but create/edit/delete buttons are hidden
+
+#### Step 6: Tests
+
+- Table rendering, sorting, filtering, empty state
+- Form validation (required fields, port range, interval bounds)
+- Test connection flow (loading, success, error states)
+- Create/edit/delete mutations
+- Viewer role sees data but cannot access create/edit/delete actions
+
+---
+
+### Acceptance Criteria
+
+- [ ] IMAP accounts list page renders with data from `GET /api/imap-accounts`
+- [ ] Table is sortable by name, connection state, last poll
+- [ ] Search bar filters accounts by name/host
+- [ ] Empty state shows when no accounts exist
+- [ ] Create form validates all fields with inline errors
+- [ ] Polling interval slider only visible when strategy is INTERVAL
+- [ ] Test Connection button shows loading → success/failure feedback
+- [ ] Trigger Poll button dispatches poll and shows confirmation
+- [ ] Delete requires confirmation dialog
+- [ ] VIEWER role cannot see create/edit/delete controls
+- [ ] ~6 component tests pass
+
+---
+---
+
+# PHASE 9.3 — Email Browser
+
+**Status:** Planned
+**Depends on:** Phase 9.1 complete
+**Blocks:** Phase 9.8
+
+**Goal:** Searchable, filterable email browser with detail view and HTML rendering sandbox.
+
+---
+
+### Implementation Steps
+
+#### Step 1: Search & filter panel
+
+- Page: `/dashboard/emails` (`pages/dashboard/emails/index.vue`)
+- Multi-criteria filter bar:
+  - Child email (searchable dropdown)
+  - Category (multi-select dropdown)
+  - Date range picker (preset ranges: today, 7d, 30d, custom)
+  - Keyword search (debounced, searches subject + body)
+- Filters persist in URL query params for shareability/bookmarking
+
+#### Step 2: Results list
+
+- Card-based layout: sender, recipient (child email), subject (truncated), date (relative + absolute on hover), snippet (first 120 chars of body text)
+- Pagination with page size selector (25/50/100)
+- Total count displayed
+- No results state: helpful message with suggestions to adjust filters
+
+#### Step 3: Detail view
+
+- Page: `/dashboard/emails/[id]` (`pages/dashboard/emails/[id].vue`)
+- Full email render: metadata header (from, to, cc, date, message-id)
+- Plain text body with option to toggle to HTML render (sandboxed via `<iframe srcdoc>` with CSP)
+- Attachments list (filename, size, download link)
+- Breadcrumb back to search results preserving filters
+
+#### Step 4: Tests
+
+- Filter interactions (apply, clear, URL sync)
+- Search debouncing
+- Email detail rendering (plain text, HTML toggle, attachments)
+- Pagination controls
+
+---
+
+### Acceptance Criteria
+
+- [ ] Email list page renders with data from `GET /api/emails`
+- [ ] All filter types work (child email, category, date range, keyword)
+- [ ] Filters persist in URL query params and survive page refresh
+- [ ] Search input is debounced (300ms)
+- [ ] Pagination works with configurable page sizes (25/50/100)
+- [ ] Email detail page renders full email metadata and body
+- [ ] HTML body renders in sandboxed iframe with CSP restrictions
+- [ ] Attachments are listed with download links
+- [ ] Breadcrumb navigates back to search results with preserved filters
+- [ ] Empty/no-results state is shown when appropriate
+- [ ] ~6 component tests pass
+
+---
+---
+
+# PHASE 9.4 — Child Email & Category Management
+
+**Status:** Planned
+**Depends on:** Phase 9.1 complete
+**Blocks:** Phase 9.8
+
+**Goal:** Manage child emails and categories with bulk assignment capabilities and relationship visualization.
+
+---
+
+### Implementation Steps
+
+#### Step 1: Child Emails list
+
+- Page: `/dashboard/child-emails` (`pages/dashboard/child-emails/index.vue`)
+- Data table: address, display name, category tags (colored pills), email count, created date, active status
+- Filter by category, search by address/name
+
+#### Step 2: Child Email detail
+
+- Page: `/dashboard/child-emails/[id]` (`pages/dashboard/child-emails/[id].vue`)
+- Summary card, category memberships (add/remove inline), recent emails list
+- Edit display name/notes/active status
+
+#### Step 3: Categories list
+
+- Page: `/dashboard/categories` (`pages/dashboard/categories/index.vue`)
+- Card grid or table: name, description, member count, linked entity count
+- Search by name
+
+#### Step 4: Category detail
+
+- Page: `/dashboard/categories/[id]` (`pages/dashboard/categories/[id].vue`)
+- Description, member child emails table with remove button, "Add Members" action
+
+#### Step 5: Category create/edit form
+
+- Name, description, metadata (JSON editor with syntax highlighting or key-value pairs UI for non-technical users)
+- Write operations require `SUPER_ADMIN` role
+
+#### Step 6: Bulk assignment dialog
+
+- Triggered from child emails list (multi-select checkboxes) or category detail
+- Options: assign by selection, by IMAP account (dropdown), by domain pattern (e.g. `*@example.com`), by address pattern
+- Preview count before confirming
+
+#### Step 7: Visual relationship view
+
+- Simple tag-based display showing which child emails belong to which categories (clarity over complexity)
+
+#### Step 8: Tests
+
+- Child email table, filtering by category, search
+- Category CRUD forms
+- Bulk assignment dialog (selection modes, preview, confirm)
+- Category membership add/remove
+
+---
+
+### Acceptance Criteria
+
+- [ ] Child emails list renders with category pills and email counts
+- [ ] Filtering by category and searching by address/name works
+- [ ] Child email detail shows category memberships with inline add/remove
+- [ ] Categories list renders with member counts and entity counts
+- [ ] Category detail shows member child emails with remove capability
+- [ ] Category create/edit form validates and persists
+- [ ] Bulk assignment dialog supports all selection modes (manual, by account, by pattern)
+- [ ] Bulk assignment shows preview count before confirming
+- [ ] VIEWER role cannot access write operations
+- [ ] ~8 component tests pass
+
+---
+---
+
+# PHASE 9.5 — Routing Rules Management
+
+**Status:** Planned
+**Depends on:** Phase 9.1 complete
+**Blocks:** Phase 9.8
+
+**Goal:** Visual routing rule management with condition builder, template editor, and dispatch log viewer.
+
+---
+
+### Implementation Steps
+
+#### Step 1: Rules list
+
+- Page: `/dashboard/routing-rules` (`pages/dashboard/routing-rules/index.vue`)
+- Ordered table (drag-to-reorder via priority): name, active toggle (inline switch), scope badge (global / account / category), match summary (truncated criteria), target URL (truncated), last dispatch status
+- Filter by active/inactive, scope
+
+#### Step 2: Match criteria builder
+
+- Visual condition builder (no raw JSON for non-technical users):
+  - Field selector (sender, recipient, subject, body, header)
+  - Operator (equals, contains, regex, starts with)
+  - Value input
+  - Add/remove conditions
+  - AND/OR toggle between conditions
+  - Regex inputs show validation feedback (safe/unsafe per ReDoS validator)
+
+#### Step 3: Payload template editor
+
+- Code editor (Monaco or CodeMirror, with Handlebars syntax highlighting)
+- Live preview panel showing rendered output against a sample email
+
+#### Step 4: Rule create/edit form
+
+- Pages: `/dashboard/routing-rules/new`, `/dashboard/routing-rules/[id]/edit`
+- Target endpoint config: URL input, HTTP method dropdown (POST/PUT), headers key-value editor, timeout slider (1–60s), max retries (0–5)
+- Scope selector: global (default), or scoped to IMAP account (dropdown) / category (dropdown)
+- Priority: number input with current position context
+- Write operations require `SUPER_ADMIN` role
+
+#### Step 5: Test rule action
+
+- Page: `/dashboard/routing-rules/[id]`
+- Paste or select a sample email → "Test Match" button → shows match result (matched/not matched) with highlighted criteria that matched
+
+#### Step 6: Dispatch log viewer
+
+- Page: `/dashboard/routing-rules/[id]/dispatch-log`
+- Table: timestamp, email subject, status badge (SUCCESS / FAILED / RETRYING / DEAD_LETTERED), HTTP status code, latency, response summary (expandable)
+- Filter by status
+
+#### Step 7: Tests
+
+- Match criteria builder (add/remove conditions, AND/OR toggle, regex validation feedback)
+- Template editor preview
+- Rule create/edit form validation
+- Dispatch log table rendering and filtering
+- Test rule flow
+
+---
+
+### Acceptance Criteria
+
+- [ ] Routing rules list renders with priority ordering and status badges
+- [ ] Drag-to-reorder updates priority values
+- [ ] Active toggle switches rule on/off inline
+- [ ] Match criteria builder allows adding/removing conditions visually
+- [ ] AND/OR toggle works between condition groups
+- [ ] Regex fields show ReDoS validation feedback
+- [ ] Payload template editor renders Handlebars with syntax highlighting
+- [ ] Live preview shows rendered template against sample email data
+- [ ] Target endpoint form validates URL, method, headers, timeout, retries
+- [ ] Test rule action shows match/no-match result with highlighted criteria
+- [ ] Dispatch log table renders with status filtering
+- [ ] VIEWER role cannot access write operations
+- [ ] ~8 component tests pass
+
+---
+---
+
+# PHASE 9.6 — External Entity Management
+
+**Status:** Planned
+**Depends on:** Phase 9.1 complete
+**Blocks:** Phase 9.8
+
+**Goal:** External entity CRUD with one-time API key display, category access matrix, and audit trail.
+
+---
+
+### Implementation Steps
+
+#### Step 1: Entities list
+
+- Page: `/dashboard/external-entities` (`pages/dashboard/external-entities/index.vue`)
+- Data table: name, active status badge, category access count, contact info
+- Search by name
+
+#### Step 2: Entity create form
+
+- Name, contact info, webhook URL (optional)
+- On submit → success modal showing the **one-time API key** with copy-to-clipboard button and warning that it won't be shown again
+- Requires `SUPER_ADMIN` role
+
+#### Step 3: Entity detail/edit
+
+- Page: `/dashboard/external-entities/[id]` (`pages/dashboard/external-entities/[id].vue`)
+- Edit name/contact/webhook/active status
+- Regenerate API key action (confirmation dialog warning about invalidating the old key)
+
+#### Step 4: Category access matrix
+
+- On entity detail page: table of all categories
+- Name, current status (Released / Held) shown as toggle switch or dropdown with color indicator (green = Released, gray = Held)
+- Bulk release / bulk hold buttons for multi-select
+- Change confirmation dialog for release actions (since it grants access)
+- Audit log trail shown inline (last 10 status changes with timestamp and actor)
+
+#### Step 5: Access summary panel
+
+- Visual summary: "This entity can access N child emails across M categories"
+
+#### Step 6: Tests
+
+- Entity CRUD, API key display modal
+- Access matrix toggle (release/hold), bulk operations
+- Audit log rendering
+- Access summary calculation
+
+---
+
+### Acceptance Criteria
+
+- [ ] Entities list renders with search and status badges
+- [ ] Create form submits and shows one-time API key modal with copy button
+- [ ] API key modal warns that the key won't be shown again
+- [ ] Entity detail page shows editable fields
+- [ ] Regenerate API key shows confirmation dialog and displays new key
+- [ ] Category access matrix renders all categories with current access status
+- [ ] Toggle switches update access status (Released/Held)
+- [ ] Bulk release/hold operations work with multi-select
+- [ ] Release actions require confirmation dialog
+- [ ] Audit trail shows last 10 status changes inline
+- [ ] Access summary panel shows correct counts
+- [ ] VIEWER role cannot access write operations
+- [ ] ~6 component tests pass
+
+---
+---
+
+# PHASE 9.7 — System Health & Observability Dashboard
+
+**Status:** Planned
+**Depends on:** Phase 9.1 complete
+**Blocks:** Phase 9.8
+
+**Goal:** At-a-glance system health, detailed diagnostics, retention management, and admin user management.
+
+---
+
+### Implementation Steps
+
+#### Step 1: Overview dashboard
+
+- Page: `/dashboard` (`pages/dashboard/index.vue`)
+- System health badge (healthy / degraded / unhealthy) based on `/health/ready`
+- IMAP accounts status cards: mini cards per account showing connection state + last poll time + error count (click → navigate to account detail)
+- Key stats: total emails ingested (24h), active routing rules, active external entities, dead-lettered dispatches (24h)
+- Recent activity feed: last 10 ingested emails (timestamp, subject, child email) — auto-refresh every 30s via `useAsyncData` with `watch` + `setInterval` polling
+
+#### Step 2: Detailed health page
+
+- Page: `/dashboard/health` (`pages/dashboard/health.vue`)
+- Full output of `/health/detailed`: per-account health, database connectivity, active pollers, uptime, memory usage
+
+#### Step 3: Retention management
+
+- Current global TTL display, per-account overrides list
+- "Run Purge Now" button (calls `POST /api/retention/purge`) with result summary (N emails deleted across M accounts)
+- Purge action requires `SUPER_ADMIN` role
+
+#### Step 4: Alert configuration display
+
+- Current alerting config (enabled/disabled, webhook URLs, thresholds)
+- Read-only display of server-side config (editing requires env var changes, noted in UI)
+
+#### Step 5: Admin user management
+
+- Page: `/dashboard/admin-users` (`pages/dashboard/admin-users/index.vue`)
+- Visible only to `SUPER_ADMIN`
+- List admin users, create/edit/deactivate, change passwords
+- Shows last login time and role
+
+#### Step 6: Tests
+
+- Dashboard rendering with mock data
+- Health status badge logic (healthy/degraded/unhealthy)
+- Auto-refresh behavior
+- Purge action flow
+- Admin user management (SUPER_ADMIN only visibility)
+
+---
+
+### Acceptance Criteria
+
+- [ ] Dashboard page renders system health badge from `/health/ready`
+- [ ] IMAP account status cards show correct connection state and click-to-navigate
+- [ ] Key stats display correct counts
+- [ ] Activity feed auto-refreshes every 30 seconds
+- [ ] Detailed health page shows per-component health status
+- [ ] Retention management shows TTL config and per-account overrides
+- [ ] "Run Purge Now" button triggers purge and shows result summary
+- [ ] Alert config displays current settings as read-only
+- [ ] Admin user management page only visible to `SUPER_ADMIN`
+- [ ] Admin users can be created, edited, deactivated, and password-changed
+- [ ] ~5 component tests pass
+
+---
+---
+
+# PHASE 9.8 — Accessibility, Polish & Production Readiness
+
+**Status:** Planned
+**Depends on:** Phases 9.2–9.7 complete
+**Blocks:** None (final phase)
+
+**Goal:** Cross-cutting quality pass: accessibility compliance, security hardening, performance optimization, UX polish, and E2E test suite.
+
+---
+
+### Implementation Steps
+
+#### Step 1: Accessibility (WCAG 2.1 AA)
+
+- Keyboard navigation: all interactive elements focusable and operable via keyboard, visible focus rings, skip-to-content link
+- Screen reader support: proper ARIA labels, roles, and live regions for dynamic content (toasts, loading states, table updates)
+- Color contrast: all text meets 4.5:1 ratio (normal) / 3:1 (large), status indicators use icon + color (not color alone)
+- Form accessibility: labels linked to inputs, error messages announced, required field indicators
+- Run axe-core audit on all pages and fix violations
+
+#### Step 2: Security hardening
+
+- HTTPS enforced in production: HTTP → HTTPS redirect middleware, `Strict-Transport-Security: max-age=31536000; includeSubDomains` (HSTS)
+- Content Security Policy headers via `nuxt.config.ts` (Nuxt Security module)
+- `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`
+- Session timeout (configurable, default 24h) with "session expiring" warning toast
+- Password never stored in browser — session cookie is `Secure + HttpOnly` (HTTPS-only, no JavaScript access)
+- HTML email rendering sandboxed in CSP-restricted iframe (no scripts, no external resources)
+- All external links use `rel="noopener noreferrer"`
+- Role-based UI controls: `VIEWER` role sees all data but mutation controls (buttons, forms) are hidden or disabled
+
+#### Step 3: Performance optimization
+
+- Route-based code splitting (verify automatic via Nuxt file-based routing)
+- Image optimization via `<NuxtImg>` (Nuxt Image module) where applicable
+- `useFetch` / `useAsyncData` cache tuning: `key`-based deduplication, `watch` for reactive refetching, `transform` for response shaping
+- Bundle analysis via `nuxt analyze` and tree-shaking audit
+
+#### Step 4: UX polish
+
+- Confirmation dialogs on all destructive actions (delete, regenerate key, release access, purge)
+- Undo support on bulk operations where feasible (soft undo via re-assignment)
+- Contextual help tooltips on complex fields (match criteria, payload template, retention TTL)
+- Empty states with helpful onboarding guidance for each section
+- Consistent loading patterns (skeleton screens, not spinners)
+
+#### Step 5: E2E tests (Playwright)
+
+- Login with username/password → navigate dashboard → verify health display
+- Full IMAP account CRUD lifecycle
+- Email search with filters → view detail
+- Category create → bulk assign child emails → verify membership
+- Routing rule create with match criteria builder → test against sample
+- External entity create → copy API key → set category access → verify scoped email access
+- Admin user management: create viewer → verify limited access → promote to super_admin
+- Responsive layout tests (desktop, tablet, mobile viewports)
+
+#### Step 6: Quality gates
+
+- Accessibility audit (axe-core integration in component tests)
+- E2E test suite (Playwright, 8+ scenarios)
+- Lighthouse CI score targets: Performance >= 90, Accessibility >= 95, Best Practices >= 95
+
+---
+
+### Acceptance Criteria
+
+- [ ] All pages pass axe-core accessibility audit with 0 critical/serious violations
+- [ ] All interactive elements are keyboard-navigable with visible focus indicators
+- [ ] Screen readers can navigate all pages (tested with VoiceOver or NVDA)
+- [ ] All text meets WCAG 2.1 AA color contrast requirements
+- [ ] Security headers are set correctly in production build
+- [ ] CSP headers block inline scripts and external resources in email iframe
+- [ ] Session expiring toast appears before session timeout
+- [ ] Bundle size is optimized (no unnecessary dependencies shipped)
+- [ ] `nuxt analyze` shows clean tree-shaking
+- [ ] All destructive actions have confirmation dialogs
+- [ ] Empty states render with helpful guidance on all pages
+- [ ] Loading skeletons render consistently (no spinners)
+- [ ] 8+ Playwright E2E tests pass
+- [ ] Lighthouse scores: Performance >= 90, Accessibility >= 95, Best Practices >= 95
+
+---
+---
+
+## Key Design Decisions (Cross-Phase)
+
+- **Username/password auth** over API key login — standard for web dashboards, users can remember credentials, supports individual identity and audit trails
+- **bcrypt for passwords** over HMAC — purpose-built for password storage with adaptive cost factor, timing-safe by design, per-hash salt prevents rainbow tables
+- **HMAC for session tokens** — fast O(1) lookup for every-request validation; session tokens are high-entropy random values that don't need slow hashing
+- **DB-backed sessions** over JWT — revocable, no clock-skew issues, simple expiry check, server controls all state, no token size bloat
+- **API key auth preserved** as fallback — backward compatibility for scripts, CI/CD, and automation; API key users get `SUPER_ADMIN` role
+- **Role hierarchy** (`SUPER_ADMIN` > `VIEWER`) — simple, extensible; viewers see everything but can't modify; super_admins have full control including user management
+- **Nuxt 4 (Vue 3)** over plain Vue SPA — server-side rendering for initial load performance, file-based routing, auto-imports, built-in server routes for session management, `useFetch`/`useAsyncData` with SSR-aware caching
+- **Vue 3 Composition API** over Options API — better TypeScript inference, composable logic extraction, cleaner separation of concerns, tree-shakeable
+- **shadcn-vue** over full component libraries (Vuetify, PrimeVue, Element Plus) — copy-paste ownership model, no version lock-in, Tailwind-native, built on Radix Vue accessibility primitives, easy to customize without fighting a library
+- **Pinia + `useFetch`** over Vuex or TanStack Vue Query — Pinia is the official Vue store (type-safe, devtools integration, SSR-ready), `useFetch` handles server state natively in Nuxt without extra dependencies
+- **Visual condition builder** for routing rules over raw JSON editing — critical for non-technical users, validates in real-time, prevents syntax errors
+- **URL-persisted filters** on email search via `useRoute().query` — shareable, bookmarkable, survives page refresh, reactive via Vue's `watch`, follows web conventions non-technical users already understand
+- **Monorepo structure** (`ui/` directory) over separate repo — shared TypeScript types, shared Zod schemas, atomic commits across frontend + backend changes
+- **Progressive disclosure** throughout — simple defaults shown first, advanced options behind expandable sections (e.g., "Advanced" accordion on IMAP form for retention TTL, fetch strategy)

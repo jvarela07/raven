@@ -8,6 +8,8 @@ export type {
   RuleDispatchLogId,
   CorrelationId,
   AuditLogId,
+  AdminUserId,
+  AdminSessionId,
 } from './branded.js';
 
 export {
@@ -20,4 +22,6 @@ export {
   createRuleDispatchLogId,
   createCorrelationId,
   createAuditLogId,
+  createAdminUserId,
+  createAdminSessionId,
 } from './branded.js';

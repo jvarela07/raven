@@ -17,8 +17,26 @@ const appConfigSchema = z.object({
   apiKeySalt: z.string().min(1),
   adminApiKeys: z
     .string()
-    .min(1, 'At least one admin API key must be configured')
-    .transform((s) => s.split(',').map((k) => k.trim()).filter(Boolean)),
+    .default('')
+    .transform((s) => s ? s.split(',').map((k) => k.trim()).filter(Boolean) : []),
+  session: z.object({
+    ttlHours: z.coerce.number().int().min(1).max(720).default(24),
+    cookieName: z.string().default('raven_session'),
+    cookieSecure: z.coerce.boolean().default(true),
+    purgeIntervalMs: z.coerce.number().int().min(60_000).default(3_600_000),
+  }).default({
+    ttlHours: 24,
+    cookieName: 'raven_session',
+    cookieSecure: true,
+    purgeIntervalMs: 3_600_000,
+  }),
+  adminSeed: z.object({
+    username: z.string().default('admin'),
+    password: z.string().default(''),
+  }).default({
+    username: 'admin',
+    password: '',
+  }),
   alerting: z.object({
     enabled: z.coerce.boolean().default(false),
     webhookUrls: z.string().default('').transform((s) => s ? s.split(',').map((u) => u.trim()).filter(Boolean) : []),
@@ -64,6 +82,16 @@ export function loadConfig(): AppConfig {
     },
     apiKeySalt: process.env['API_KEY_SALT'],
     adminApiKeys: process.env['ADMIN_API_KEYS'],
+    session: {
+      ttlHours: process.env['SESSION_TTL_HOURS'],
+      cookieName: process.env['SESSION_COOKIE_NAME'],
+      cookieSecure: process.env['SESSION_COOKIE_SECURE'],
+      purgeIntervalMs: process.env['SESSION_PURGE_INTERVAL_MS'],
+    },
+    adminSeed: {
+      username: process.env['ADMIN_SEED_USERNAME'],
+      password: process.env['ADMIN_SEED_PASSWORD'],
+    },
     alerting: {
       enabled: process.env['ALERTING_ENABLED'],
       webhookUrls: process.env['ALERTING_WEBHOOK_URLS'],

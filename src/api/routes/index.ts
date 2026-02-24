@@ -12,14 +12,19 @@ import { externalEntityRoutes } from './external-entities.js';
 import { externalScopedRoutes } from './external-scoped.js';
 import { metricsRoutes } from './metrics.js';
 import { retentionRoutes } from './retention.js';
+import { authRoutes } from './auth.js';
+import { adminUserRoutes } from './admin-users.js';
 
 export async function registerRoutes(app: FastifyInstance, deps: ServerDependencies): Promise<void> {
-  const adminAuth = createAdminAuth(deps.config, deps.apiKeyHashService);
+  const adminAuth = createAdminAuth(deps.config, deps.apiKeyHashService, deps.adminUserService);
   const entityAuth = createEntityAuth(deps.externalEntityRepository, deps.apiKeyHashService);
 
   // Health check & metrics — no auth
   await app.register(healthRoutes, { deps, adminAuth });
   await app.register(metricsRoutes, { deps });
+
+  // Auth routes — no admin auth (login/logout/me)
+  await app.register(authRoutes, { prefix: '/api/auth', deps });
 
   // Admin routes — all require admin auth
   await app.register(
@@ -33,6 +38,7 @@ export async function registerRoutes(app: FastifyInstance, deps: ServerDependenc
       await adminApp.register(routingRuleRoutes, { prefix: '/routing-rules', deps });
       await adminApp.register(externalEntityRoutes, { prefix: '/external-entities', deps });
       await adminApp.register(retentionRoutes, { prefix: '/retention', deps });
+      await adminApp.register(adminUserRoutes, { prefix: '/admin-users', deps });
     },
     { prefix: '/api' },
   );

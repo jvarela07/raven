@@ -8,3 +8,4 @@ export type { MetricsCollector } from './metrics-collector.js';
 export type { DatabaseHealthCheck } from './database-health-check.js';
 export { CircuitState } from './circuit-breaker.js';
 export type { CircuitBreaker, CircuitBreakerRegistry, CircuitBreakerOptions } from './circuit-breaker.js';
+export type { PasswordHashService } from './password-hash-service.js';

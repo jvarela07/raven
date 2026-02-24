@@ -16,4 +16,8 @@ export {
   RoutingRuleNotFoundError,
   IngestedEmailNotFoundError,
   CircuitBreakerOpenError,
+  AdminUserNotFoundError,
+  InvalidCredentialsError,
+  InsufficientPermissionsError,
+  SessionExpiredError,
 } from './domain-errors.js';

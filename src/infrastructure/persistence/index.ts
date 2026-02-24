@@ -10,4 +10,6 @@ export {
   PostgresRoutingRuleRepository,
   PostgresDispatchLogRepository,
   PostgresAuditLogRepository,
+  PostgresAdminUserRepository,
+  PostgresAdminSessionRepository,
 } from './repositories/index.js';

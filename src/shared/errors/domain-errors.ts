@@ -143,3 +143,35 @@ export class CircuitBreakerOpenError extends RavenError {
     super(`Circuit breaker open for host: ${hostname}`);
   }
 }
+
+export class AdminUserNotFoundError extends RavenError {
+  public readonly code = 'ADMIN_USER_NOT_FOUND';
+
+  constructor(public readonly identifier: string) {
+    super(`Admin user not found: ${identifier}`);
+  }
+}
+
+export class InvalidCredentialsError extends RavenError {
+  public readonly code = 'INVALID_CREDENTIALS';
+
+  constructor() {
+    super('Invalid username or password');
+  }
+}
+
+export class InsufficientPermissionsError extends RavenError {
+  public readonly code = 'INSUFFICIENT_PERMISSIONS';
+
+  constructor(message = 'You do not have permission to perform this action') {
+    super(message);
+  }
+}
+
+export class SessionExpiredError extends RavenError {
+  public readonly code = 'SESSION_EXPIRED';
+
+  constructor() {
+    super('Session has expired');
+  }
+}

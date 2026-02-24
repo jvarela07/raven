@@ -6,3 +6,5 @@ export type { ExternalEntityRepository } from './external-entity-repository.js';
 export type { RoutingRuleRepository } from './routing-rule-repository.js';
 export type { DispatchLogRepository } from './dispatch-log-repository.js';
 export type { AuditLogRepository } from './audit-log-repository.js';
+export type { AdminUserRepository } from './admin-user-repository.js';
+export type { AdminSessionRepository, CreateAdminSessionInput } from './admin-session-repository.js';

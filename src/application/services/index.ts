@@ -13,3 +13,5 @@ export type { RetentionConfig, PurgeResult, AccountPurgeResult } from './email-r
 export { SchedulerService } from './scheduler-service.js';
 export { AlertingService } from './alerting-service.js';
 export type { AlertingConfig } from './alerting-service.js';
+export { AdminUserService } from './admin-user-service.js';
+export type { SessionConfig, LoginResult, ValidateSessionResult } from './admin-user-service.js';

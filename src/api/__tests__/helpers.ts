@@ -6,12 +6,32 @@ import type { AppConfig } from '../../config/app-config.js';
 import type { ImapAccountRepository, ChildEmailRepository, IngestedEmailRepository, RoutingRuleRepository, DispatchLogRepository, AuditLogRepository, ExternalEntityRepository, CategoryRepository } from '../../domain/repositories/index.js';
 import type { ApiKeyHashService, EncryptionService, ImapClientFactory, MetricsCollector } from '../../application/ports/index.js';
 import { NoopMetricsCollector } from '../../infrastructure/metrics/index.js';
-import type { CategoryService, ExternalEntityService, ScopedEmailAccessService, EmailIngestionService, ImapConnectionManager, EmailRetentionService } from '../../application/services/index.js';
+import type { CategoryService, ExternalEntityService, ScopedEmailAccessService, EmailIngestionService, ImapConnectionManager, EmailRetentionService, AdminUserService } from '../../application/services/index.js';
+import { InvalidCredentialsError } from '../../shared/errors/index.js';
+import { AdminRole } from '../../domain/value-objects/index.js';
+import { createAdminUserId } from '../../shared/types/index.js';
+import type { AdminUser } from '../../domain/entities/index.js';
 
 export const ADMIN_API_KEY = 'raven_test_admin_key_for_testing';
 export const ADMIN_AUTH_HEADER = `Bearer ${ADMIN_API_KEY}`;
 export const ENTITY_API_KEY = 'raven_test_entity_key_for_testing';
 export const ENTITY_AUTH_HEADER = `Bearer ${ENTITY_API_KEY}`;
+export const TEST_SESSION_TOKEN = 'test_session_token_for_testing';
+
+export const TEST_ADMIN_USER: AdminUser = {
+  id: createAdminUserId('019370a0-0000-7000-8000-000000000001'),
+  username: 'testadmin',
+  passwordHash: 'hashed_password',
+  role: AdminRole.SUPER_ADMIN,
+  isActive: true,
+  lastLoginAt: null,
+  createdAt: new Date('2024-01-01'),
+  updatedAt: new Date('2024-01-01'),
+};
+
+export function createSessionCookie(token = TEST_SESSION_TOKEN, cookieName = 'raven_session'): string {
+  return `${cookieName}=${token}`;
+}
 
 export function createMockLogger(): Logger {
   return {
@@ -32,6 +52,8 @@ export function createMockConfig(overrides: Partial<AppConfig> = {}): AppConfig 
     encryption: { key: 'a'.repeat(64) },
     apiKeySalt: 'test-salt',
     adminApiKeys: [ADMIN_API_KEY],
+    session: { ttlHours: 24, cookieName: 'raven_session', cookieSecure: false, purgeIntervalMs: 3_600_000 },
+    adminSeed: { username: 'admin', password: '' },
     alerting: { enabled: false, webhookUrls: [], checkIntervalMs: 60_000, thresholds: { consecutiveImapFailures: 5, deadLetterRatePerMinute: 10, ingestionZeroMinutes: 10 } },
     ingestion: { batchSize: 100 },
     security: { enforceTls: false },
@@ -151,6 +173,27 @@ function createMockAuditLogRepository(): AuditLogRepository {
   };
 }
 
+export function createMockAdminUserService(): AdminUserService {
+  return {
+    createUser: vi.fn().mockResolvedValue(TEST_ADMIN_USER),
+    getUser: vi.fn().mockResolvedValue(TEST_ADMIN_USER),
+    listUsers: vi.fn().mockResolvedValue([TEST_ADMIN_USER]),
+    updateUser: vi.fn().mockResolvedValue(TEST_ADMIN_USER),
+    deleteUser: vi.fn().mockResolvedValue(undefined),
+    changePassword: vi.fn().mockResolvedValue(undefined),
+    login: vi.fn().mockResolvedValue({ token: TEST_SESSION_TOKEN, user: TEST_ADMIN_USER }),
+    validateSession: vi.fn().mockImplementation(async (token: string) => {
+      if (token === TEST_SESSION_TOKEN) {
+        return { user: TEST_ADMIN_USER };
+      }
+      throw new InvalidCredentialsError();
+    }),
+    logout: vi.fn().mockResolvedValue(undefined),
+    purgeExpiredSessions: vi.fn().mockResolvedValue(0),
+    ensureDefaultAdminExists: vi.fn().mockResolvedValue(undefined),
+  } as unknown as AdminUserService;
+}
+
 export type TestDeps = ServerDependencies;
 
 export function createTestDeps(overrides: Partial<ServerDependencies> = {}): TestDeps {
@@ -197,6 +240,7 @@ export function createTestDeps(overrides: Partial<ServerDependencies> = {}): Tes
       isPolling: vi.fn().mockReturnValue(false),
       calculateBackoffDelay: vi.fn().mockReturnValue(5000),
     } as unknown as ImapConnectionManager,
+    adminUserService: createMockAdminUserService(),
     emailRetentionService: {
       purgeExpiredEmails: vi.fn().mockResolvedValue({ totalDeleted: 0, accountResults: [] }),
     } as unknown as EmailRetentionService,

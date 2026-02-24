@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raven — UI Color Palettes</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+    background: #0a0a0a;
+    color: #e5e5e5;
+    padding: 3rem 2rem;
+    line-height: 1.5;
+  }
+  h1 {
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.5rem;
+  }
+  .subtitle {
+    color: #737373;
+    font-size: 0.95rem;
+    margin-bottom: 3rem;
+  }
+  .palette-section {
+    margin-bottom: 4rem;
+  }
+  .palette-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .palette-header h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .palette-header span {
+    font-size: 0.8rem;
+    color: #737373;
+  }
+
+  /* Swatch row */
+  .swatches {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .swatch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .swatch-color {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .swatch-label {
+    font-size: 0.65rem;
+    color: #a3a3a3;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .swatch-hex {
+    font-size: 0.7rem;
+    color: #525252;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+
+  /* Mini dashboard preview */
+  .preview {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.06);
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    height: 380px;
+  }
+  .preview-sidebar {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .preview-logo {
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .preview-nav-item {
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: default;
+    transition: background 0.15s;
+  }
+  .preview-main {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .preview-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .preview-topbar h3 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .preview-btn {
+    padding: 0.4rem 1rem;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: none;
+    cursor: default;
+  }
+  .preview-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    flex: 1;
+  }
+  .preview-card {
+    border-radius: 10px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .preview-card .label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+  }
+  .preview-card .value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .preview-card .sub {
+    font-size: 0.7rem;
+    margin-top: auto;
+  }
+  .preview-table {
+    border-radius: 10px;
+    overflow: hidden;
+    flex: 1;
+  }
+  .preview-table-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    padding: 0.6rem 1rem;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+  }
+  .preview-table-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    padding: 0.55rem 1rem;
+    font-size: 0.75rem;
+    align-items: center;
+  }
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.6rem;
+    font-weight: 600;
+    width: fit-content;
+  }
+
+  .divider {
+    height: 1px;
+    background: rgba(255,255,255,0.06);
+    margin: 1rem 0;
+  }
+
+  @media (max-width: 900px) {
+    .preview { grid-template-columns: 1fr; height: auto; }
+    .preview-sidebar { flex-direction: row; flex-wrap: wrap; }
+    .preview-cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Raven — Color Palettes</h1>
+<p class="subtitle">Modern minimalist options for the admin dashboard. Each combo shown with swatches + a live mini preview.</p>
+
+<!-- PALETTE 1: Neutral Slate -->
+<div class="palette-section">
+  <div class="palette-header">
+    <h2>1. Midnight Slate</h2>
+    <span>Cool grays, blue accent — clean &amp; professional</span>
+  </div>
+  <div class="swatches">
+    <div class="swatch"><div class="swatch-color" style="background:#09090b"></div><div class="swatch-label">BG</div><div class="swatch-hex">#09090b</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#18181b"></div><div class="swatch-label">Surface</div><div class="swatch-hex">#18181b</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#27272a"></div><div class="swatch-label">Card</div><div class="swatch-hex">#27272a</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#3f3f46"></div><div class="swatch-label">Border</div><div class="swatch-hex">#3f3f46</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#fafafa"></div><div class="swatch-label">Text</div><div class="swatch-hex">#fafafa</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#a1a1aa"></div><div class="swatch-label">Muted</div><div class="swatch-hex">#a1a1aa</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#3b82f6"></div><div class="swatch-label">Primary</div><div class="swatch-hex">#3b82f6</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#1d4ed8"></div><div class="swatch-label">Primary Dark</div><div class="swatch-hex">#1d4ed8</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#22c55e"></div><div class="swatch-label">Success</div><div class="swatch-hex">#22c55e</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#f59e0b"></div><div class="swatch-label">Warning</div><div class="swatch-hex">#f59e0b</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#ef4444"></div><div class="swatch-label">Danger</div><div class="swatch-hex">#ef4444</div></div>
+  </div>
+  <div class="preview">
+    <div class="preview-sidebar" style="background:#18181b; border-right:1px solid #27272a;">
+      <div class="preview-logo" style="color:#fafafa;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>
+        Raven
+      </div>
+      <div class="preview-nav-item" style="background:#3b82f6; color:#fff;">Dashboard</div>
+      <div class="preview-nav-item" style="color:#a1a1aa;">IMAP Accounts</div>
+      <div class="preview-nav-item" style="color:#a1a1aa;">Emails</div>
+      <div class="preview-nav-item" style="color:#a1a1aa;">Categories</div>
+      <div class="preview-nav-item" style="color:#a1a1aa;">Routing Rules</div>
+      <div class="preview-nav-item" style="color:#a1a1aa;">External Entities</div>
+    </div>
+    <div class="preview-main" style="background:#09090b;">
+      <div class="preview-topbar">
+        <h3 style="color:#fafafa;">Dashboard</h3>
+        <div class="preview-btn" style="background:#3b82f6; color:#fff;">+ Add Account</div>
+      </div>
+      <div class="preview-cards">
+        <div class="preview-card" style="background:#18181b; border:1px solid #27272a;">
+          <div class="label" style="color:#a1a1aa;">Emails Ingested</div>
+          <div class="value" style="color:#fafafa;">2,847</div>
+          <div class="sub" style="color:#22c55e;">+12.3% today</div>
+        </div>
+        <div class="preview-card" style="background:#18181b; border:1px solid #27272a;">
+          <div class="label" style="color:#a1a1aa;">Active Rules</div>
+          <div class="value" style="color:#fafafa;">14</div>
+          <div class="sub" style="color:#3b82f6;">3 triggered</div>
+        </div>
+        <div class="preview-card" style="background:#18181b; border:1px solid #27272a;">
+          <div class="label" style="color:#a1a1aa;">Dead Letters</div>
+          <div class="value" style="color:#fafafa;">2</div>
+          <div class="sub" style="color:#ef4444;">Needs attention</div>
+        </div>
+      </div>
+      <div class="preview-table" style="background:#18181b; border:1px solid #27272a;">
+        <div class="preview-table-header" style="color:#71717a; border-bottom:1px solid #27272a;">
+          <span>Account</span><span>Status</span><span>Emails</span><span>Last Poll</span>
+        </div>
+        <div class="preview-table-row" style="color:#d4d4d8; border-bottom:1px solid #27272a20;">
+          <span>inbox@acme.com</span><span><span class="badge" style="background:#22c55e20; color:#22c55e;">Connected</span></span><span>1,204</span><span style="color:#71717a;">2m ago</span>
+        </div>
+        <div class="preview-table-row" style="color:#d4d4d8; border-bottom:1px solid #27272a20;">
+          <span>support@corp.io</span><span><span class="badge" style="background:#f59e0b20; color:#f59e0b;">Retrying</span></span><span>843</span><span style="color:#71717a;">5m ago</span>
+        </div>
+        <div class="preview-table-row" style="color:#d4d4d8;">
+          <span>noreply@dev.co</span><span><span class="badge" style="background:#ef444420; color:#ef4444;">Error</span></span><span>800</span><span style="color:#71717a;">12m ago</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PALETTE 2: Warm Charcoal -->
+<div class="palette-section">
+  <div class="palette-header">
+    <h2>2. Warm Charcoal</h2>
+    <span>Warm neutrals, amber accent — inviting &amp; grounded</span>
+  </div>
+  <div class="swatches">
+    <div class="swatch"><div class="swatch-color" style="background:#0c0a09"></div><div class="swatch-label">BG</div><div class="swatch-hex">#0c0a09</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#1c1917"></div><div class="swatch-label">Surface</div><div class="swatch-hex">#1c1917</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#292524"></div><div class="swatch-label">Card</div><div class="swatch-hex">#292524</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#44403c"></div><div class="swatch-label">Border</div><div class="swatch-hex">#44403c</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#fafaf9"></div><div class="swatch-label">Text</div><div class="swatch-hex">#fafaf9</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#a8a29e"></div><div class="swatch-label">Muted</div><div class="swatch-hex">#a8a29e</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#f59e0b"></div><div class="swatch-label">Primary</div><div class="swatch-hex">#f59e0b</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#d97706"></div><div class="swatch-label">Primary Dark</div><div class="swatch-hex">#d97706</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#34d399"></div><div class="swatch-label">Success</div><div class="swatch-hex">#34d399</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#fb923c"></div><div class="swatch-label">Warning</div><div class="swatch-hex">#fb923c</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#f87171"></div><div class="swatch-label">Danger</div><div class="swatch-hex">#f87171</div></div>
+  </div>
+  <div class="preview">
+    <div class="preview-sidebar" style="background:#1c1917; border-right:1px solid #292524;">
+      <div class="preview-logo" style="color:#fafaf9;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>
+        Raven
+      </div>
+      <div class="preview-nav-item" style="background:#f59e0b; color:#0c0a09;">Dashboard</div>
+      <div class="preview-nav-item" style="color:#a8a29e;">IMAP Accounts</div>
+      <div class="preview-nav-item" style="color:#a8a29e;">Emails</div>
+      <div class="preview-nav-item" style="color:#a8a29e;">Categories</div>
+      <div class="preview-nav-item" style="color:#a8a29e;">Routing Rules</div>
+      <div class="preview-nav-item" style="color:#a8a29e;">External Entities</div>
+    </div>
+    <div class="preview-main" style="background:#0c0a09;">
+      <div class="preview-topbar">
+        <h3 style="color:#fafaf9;">Dashboard</h3>
+        <div class="preview-btn" style="background:#f59e0b; color:#0c0a09;">+ Add Account</div>
+      </div>
+      <div class="preview-cards">
+        <div class="preview-card" style="background:#1c1917; border:1px solid #292524;">
+          <div class="label" style="color:#a8a29e;">Emails Ingested</div>
+          <div class="value" style="color:#fafaf9;">2,847</div>
+          <div class="sub" style="color:#34d399;">+12.3% today</div>
+        </div>
+        <div class="preview-card" style="background:#1c1917; border:1px solid #292524;">
+          <div class="label" style="color:#a8a29e;">Active Rules</div>
+          <div class="value" style="color:#fafaf9;">14</div>
+          <div class="sub" style="color:#f59e0b;">3 triggered</div>
+        </div>
+        <div class="preview-card" style="background:#1c1917; border:1px solid #292524;">
+          <div class="label" style="color:#a8a29e;">Dead Letters</div>
+          <div class="value" style="color:#fafaf9;">2</div>
+          <div class="sub" style="color:#f87171;">Needs attention</div>
+        </div>
+      </div>
+      <div class="preview-table" style="background:#1c1917; border:1px solid #292524;">
+        <div class="preview-table-header" style="color:#78716c; border-bottom:1px solid #292524;">
+          <span>Account</span><span>Status</span><span>Emails</span><span>Last Poll</span>
+        </div>
+        <div class="preview-table-row" style="color:#d6d3d1; border-bottom:1px solid #29252420;">
+          <span>inbox@acme.com</span><span><span class="badge" style="background:#34d39920; color:#34d399;">Connected</span></span><span>1,204</span><span style="color:#78716c;">2m ago</span>
+        </div>
+        <div class="preview-table-row" style="color:#d6d3d1; border-bottom:1px solid #29252420;">
+          <span>support@corp.io</span><span><span class="badge" style="background:#fb923c20; color:#fb923c;">Retrying</span></span><span>843</span><span style="color:#78716c;">5m ago</span>
+        </div>
+        <div class="preview-table-row" style="color:#d6d3d1;">
+          <span>noreply@dev.co</span><span><span class="badge" style="background:#f8717120; color:#f87171;">Error</span></span><span>800</span><span style="color:#78716c;">12m ago</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PALETTE 3: Indigo Noir -->
+<div class="palette-section">
+  <div class="palette-header">
+    <h2>3. Indigo Noir</h2>
+    <span>Deep blue-blacks, violet accent — bold &amp; premium</span>
+  </div>
+  <div class="swatches">
+    <div class="swatch"><div class="swatch-color" style="background:#030712"></div><div class="swatch-label">BG</div><div class="swatch-hex">#030712</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#111827"></div><div class="swatch-label">Surface</div><div class="swatch-hex">#111827</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#1f2937"></div><div class="swatch-label">Card</div><div class="swatch-hex">#1f2937</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#374151"></div><div class="swatch-label">Border</div><div class="swatch-hex">#374151</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#f9fafb"></div><div class="swatch-label">Text</div><div class="swatch-hex">#f9fafb</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#9ca3af"></div><div class="swatch-label">Muted</div><div class="swatch-hex">#9ca3af</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#8b5cf6"></div><div class="swatch-label">Primary</div><div class="swatch-hex">#8b5cf6</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#7c3aed"></div><div class="swatch-label">Primary Dark</div><div class="swatch-hex">#7c3aed</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#10b981"></div><div class="swatch-label">Success</div><div class="swatch-hex">#10b981</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#fbbf24"></div><div class="swatch-label">Warning</div><div class="swatch-hex">#fbbf24</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#f43f5e"></div><div class="swatch-label">Danger</div><div class="swatch-hex">#f43f5e</div></div>
+  </div>
+  <div class="preview">
+    <div class="preview-sidebar" style="background:#111827; border-right:1px solid #1f2937;">
+      <div class="preview-logo" style="color:#f9fafb;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.5"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>
+        Raven
+      </div>
+      <div class="preview-nav-item" style="background:#8b5cf6; color:#fff;">Dashboard</div>
+      <div class="preview-nav-item" style="color:#9ca3af;">IMAP Accounts</div>
+      <div class="preview-nav-item" style="color:#9ca3af;">Emails</div>
+      <div class="preview-nav-item" style="color:#9ca3af;">Categories</div>
+      <div class="preview-nav-item" style="color:#9ca3af;">Routing Rules</div>
+      <div class="preview-nav-item" style="color:#9ca3af;">External Entities</div>
+    </div>
+    <div class="preview-main" style="background:#030712;">
+      <div class="preview-topbar">
+        <h3 style="color:#f9fafb;">Dashboard</h3>
+        <div class="preview-btn" style="background:#8b5cf6; color:#fff;">+ Add Account</div>
+      </div>
+      <div class="preview-cards">
+        <div class="preview-card" style="background:#111827; border:1px solid #1f2937;">
+          <div class="label" style="color:#9ca3af;">Emails Ingested</div>
+          <div class="value" style="color:#f9fafb;">2,847</div>
+          <div class="sub" style="color:#10b981;">+12.3% today</div>
+        </div>
+        <div class="preview-card" style="background:#111827; border:1px solid #1f2937;">
+          <div class="label" style="color:#9ca3af;">Active Rules</div>
+          <div class="value" style="color:#f9fafb;">14</div>
+          <div class="sub" style="color:#8b5cf6;">3 triggered</div>
+        </div>
+        <div class="preview-card" style="background:#111827; border:1px solid #1f2937;">
+          <div class="label" style="color:#9ca3af;">Dead Letters</div>
+          <div class="value" style="color:#f9fafb;">2</div>
+          <div class="sub" style="color:#f43f5e;">Needs attention</div>
+        </div>
+      </div>
+      <div class="preview-table" style="background:#111827; border:1px solid #1f2937;">
+        <div class="preview-table-header" style="color:#6b7280; border-bottom:1px solid #1f2937;">
+          <span>Account</span><span>Status</span><span>Emails</span><span>Last Poll</span>
+        </div>
+        <div class="preview-table-row" style="color:#d1d5db; border-bottom:1px solid #1f293720;">
+          <span>inbox@acme.com</span><span><span class="badge" style="background:#10b98120; color:#10b981;">Connected</span></span><span>1,204</span><span style="color:#6b7280;">2m ago</span>
+        </div>
+        <div class="preview-table-row" style="color:#d1d5db; border-bottom:1px solid #1f293720;">
+          <span>support@corp.io</span><span><span class="badge" style="background:#fbbf2420; color:#fbbf24;">Retrying</span></span><span>843</span><span style="color:#6b7280;">5m ago</span>
+        </div>
+        <div class="preview-table-row" style="color:#d1d5db;">
+          <span>noreply@dev.co</span><span><span class="badge" style="background:#f43f5e20; color:#f43f5e;">Error</span></span><span>800</span><span style="color:#6b7280;">12m ago</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PALETTE 4: Emerald Obsidian -->
+<div class="palette-section">
+  <div class="palette-header">
+    <h2>4. Emerald Obsidian</h2>
+    <span>True blacks, green accent — terminal-inspired, dev-friendly</span>
+  </div>
+  <div class="swatches">
+    <div class="swatch"><div class="swatch-color" style="background:#050505"></div><div class="swatch-label">BG</div><div class="swatch-hex">#050505</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#141414"></div><div class="swatch-label">Surface</div><div class="swatch-hex">#141414</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#1e1e1e"></div><div class="swatch-label">Card</div><div class="swatch-hex">#1e1e1e</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#2e2e2e"></div><div class="swatch-label">Border</div><div class="swatch-hex">#2e2e2e</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#ededed"></div><div class="swatch-label">Text</div><div class="swatch-hex">#ededed</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#888888"></div><div class="swatch-label">Muted</div><div class="swatch-hex">#888888</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#10b981"></div><div class="swatch-label">Primary</div><div class="swatch-hex">#10b981</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#059669"></div><div class="swatch-label">Primary Dark</div><div class="swatch-hex">#059669</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#34d399"></div><div class="swatch-label">Success</div><div class="swatch-hex">#34d399</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#facc15"></div><div class="swatch-label">Warning</div><div class="swatch-hex">#facc15</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#ef4444"></div><div class="swatch-label">Danger</div><div class="swatch-hex">#ef4444</div></div>
+  </div>
+  <div class="preview">
+    <div class="preview-sidebar" style="background:#141414; border-right:1px solid #1e1e1e;">
+      <div class="preview-logo" style="color:#ededed;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>
+        Raven
+      </div>
+      <div class="preview-nav-item" style="background:#10b981; color:#050505;">Dashboard</div>
+      <div class="preview-nav-item" style="color:#888888;">IMAP Accounts</div>
+      <div class="preview-nav-item" style="color:#888888;">Emails</div>
+      <div class="preview-nav-item" style="color:#888888;">Categories</div>
+      <div class="preview-nav-item" style="color:#888888;">Routing Rules</div>
+      <div class="preview-nav-item" style="color:#888888;">External Entities</div>
+    </div>
+    <div class="preview-main" style="background:#050505;">
+      <div class="preview-topbar">
+        <h3 style="color:#ededed;">Dashboard</h3>
+        <div class="preview-btn" style="background:#10b981; color:#050505;">+ Add Account</div>
+      </div>
+      <div class="preview-cards">
+        <div class="preview-card" style="background:#141414; border:1px solid #1e1e1e;">
+          <div class="label" style="color:#888888;">Emails Ingested</div>
+          <div class="value" style="color:#ededed;">2,847</div>
+          <div class="sub" style="color:#34d399;">+12.3% today</div>
+        </div>
+        <div class="preview-card" style="background:#141414; border:1px solid #1e1e1e;">
+          <div class="label" style="color:#888888;">Active Rules</div>
+          <div class="value" style="color:#ededed;">14</div>
+          <div class="sub" style="color:#10b981;">3 triggered</div>
+        </div>
+        <div class="preview-card" style="background:#141414; border:1px solid #1e1e1e;">
+          <div class="label" style="color:#888888;">Dead Letters</div>
+          <div class="value" style="color:#ededed;">2</div>
+          <div class="sub" style="color:#ef4444;">Needs attention</div>
+        </div>
+      </div>
+      <div class="preview-table" style="background:#141414; border:1px solid #1e1e1e;">
+        <div class="preview-table-header" style="color:#666666; border-bottom:1px solid #1e1e1e;">
+          <span>Account</span><span>Status</span><span>Emails</span><span>Last Poll</span>
+        </div>
+        <div class="preview-table-row" style="color:#c0c0c0; border-bottom:1px solid #1e1e1e20;">
+          <span>inbox@acme.com</span><span><span class="badge" style="background:#34d39920; color:#34d399;">Connected</span></span><span>1,204</span><span style="color:#666666;">2m ago</span>
+        </div>
+        <div class="preview-table-row" style="color:#c0c0c0; border-bottom:1px solid #1e1e1e20;">
+          <span>support@corp.io</span><span><span class="badge" style="background:#facc1520; color:#facc15;">Retrying</span></span><span>843</span><span style="color:#666666;">5m ago</span>
+        </div>
+        <div class="preview-table-row" style="color:#c0c0c0;">
+          <span>noreply@dev.co</span><span><span class="badge" style="background:#ef444420; color:#ef4444;">Error</span></span><span>800</span><span style="color:#666666;">12m ago</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PALETTE 5: Arctic Frost (Light Mode) -->
+<div class="palette-section">
+  <div class="palette-header">
+    <h2>5. Arctic Frost</h2>
+    <span>Light mode — crisp whites, subtle grays, blue accent</span>
+  </div>
+  <div class="swatches">
+    <div class="swatch"><div class="swatch-color" style="background:#ffffff; border-color:#e5e7eb !important;"></div><div class="swatch-label">BG</div><div class="swatch-hex">#ffffff</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#f9fafb; border-color:#e5e7eb !important;"></div><div class="swatch-label">Surface</div><div class="swatch-hex">#f9fafb</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#f3f4f6; border-color:#e5e7eb !important;"></div><div class="swatch-label">Card</div><div class="swatch-hex">#f3f4f6</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#e5e7eb"></div><div class="swatch-label">Border</div><div class="swatch-hex">#e5e7eb</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#111827"></div><div class="swatch-label">Text</div><div class="swatch-hex">#111827</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#6b7280"></div><div class="swatch-label">Muted</div><div class="swatch-hex">#6b7280</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#2563eb"></div><div class="swatch-label">Primary</div><div class="swatch-hex">#2563eb</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#1d4ed8"></div><div class="swatch-label">Primary Dark</div><div class="swatch-hex">#1d4ed8</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#16a34a"></div><div class="swatch-label">Success</div><div class="swatch-hex">#16a34a</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#d97706"></div><div class="swatch-label">Warning</div><div class="swatch-hex">#d97706</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#dc2626"></div><div class="swatch-label">Danger</div><div class="swatch-hex">#dc2626</div></div>
+  </div>
+  <div class="preview">
+    <div class="preview-sidebar" style="background:#f9fafb; border-right:1px solid #e5e7eb;">
+      <div class="preview-logo" style="color:#111827;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>
+        Raven
+      </div>
+      <div class="preview-nav-item" style="background:#2563eb; color:#fff;">Dashboard</div>
+      <div class="preview-nav-item" style="color:#6b7280;">IMAP Accounts</div>
+      <div class="preview-nav-item" style="color:#6b7280;">Emails</div>
+      <div class="preview-nav-item" style="color:#6b7280;">Categories</div>
+      <div class="preview-nav-item" style="color:#6b7280;">Routing Rules</div>
+      <div class="preview-nav-item" style="color:#6b7280;">External Entities</div>
+    </div>
+    <div class="preview-main" style="background:#ffffff;">
+      <div class="preview-topbar">
+        <h3 style="color:#111827;">Dashboard</h3>
+        <div class="preview-btn" style="background:#2563eb; color:#fff;">+ Add Account</div>
+      </div>
+      <div class="preview-cards">
+        <div class="preview-card" style="background:#f9fafb; border:1px solid #e5e7eb;">
+          <div class="label" style="color:#6b7280;">Emails Ingested</div>
+          <div class="value" style="color:#111827;">2,847</div>
+          <div class="sub" style="color:#16a34a;">+12.3% today</div>
+        </div>
+        <div class="preview-card" style="background:#f9fafb; border:1px solid #e5e7eb;">
+          <div class="label" style="color:#6b7280;">Active Rules</div>
+          <div class="value" style="color:#111827;">14</div>
+          <div class="sub" style="color:#2563eb;">3 triggered</div>
+        </div>
+        <div class="preview-card" style="background:#f9fafb; border:1px solid #e5e7eb;">
+          <div class="label" style="color:#6b7280;">Dead Letters</div>
+          <div class="value" style="color:#111827;">2</div>
+          <div class="sub" style="color:#dc2626;">Needs attention</div>
+        </div>
+      </div>
+      <div class="preview-table" style="background:#ffffff; border:1px solid #e5e7eb;">
+        <div class="preview-table-header" style="color:#9ca3af; background:#f9fafb; border-bottom:1px solid #e5e7eb;">
+          <span>Account</span><span>Status</span><span>Emails</span><span>Last Poll</span>
+        </div>
+        <div class="preview-table-row" style="color:#374151; border-bottom:1px solid #f3f4f6;">
+          <span>inbox@acme.com</span><span><span class="badge" style="background:#dcfce7; color:#16a34a;">Connected</span></span><span>1,204</span><span style="color:#9ca3af;">2m ago</span>
+        </div>
+        <div class="preview-table-row" style="color:#374151; border-bottom:1px solid #f3f4f6;">
+          <span>support@corp.io</span><span><span class="badge" style="background:#fef3c7; color:#d97706;">Retrying</span></span><span>843</span><span style="color:#9ca3af;">5m ago</span>
+        </div>
+        <div class="preview-table-row" style="color:#374151;">
+          <span>noreply@dev.co</span><span><span class="badge" style="background:#fee2e2; color:#dc2626;">Error</span></span><span>800</span><span style="color:#9ca3af;">12m ago</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

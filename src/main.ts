@@ -10,8 +10,10 @@ import {
   PostgresCategoryRepository,
   PostgresExternalEntityRepository,
   PostgresAuditLogRepository,
+  PostgresAdminUserRepository,
+  PostgresAdminSessionRepository,
 } from './infrastructure/persistence/index.js';
-import { AesEncryptionService, HmacApiKeyHashService } from './infrastructure/encryption/index.js';
+import { AesEncryptionService, HmacApiKeyHashService, BcryptPasswordHashService } from './infrastructure/encryption/index.js';
 import { InProcessEventBus } from './infrastructure/event-bus/in-process-event-bus.js';
 import { ImapflowClientFactory, MailparserEmailParser } from './infrastructure/imap/index.js';
 import { HandlebarsTemplateRenderer } from './infrastructure/template/index.js';
@@ -27,6 +29,7 @@ import {
   EmailRetentionService,
   SchedulerService,
   AlertingService,
+  AdminUserService,
 } from './application/services/index.js';
 import { AccessResolver } from './domain/services/index.js';
 import { createServer } from './api/index.js';
@@ -67,6 +70,8 @@ async function bootstrap(): Promise<void> {
   const categoryRepo = new PostgresCategoryRepository(db, logger);
   const externalEntityRepo = new PostgresExternalEntityRepository(db, logger);
   const auditLogRepo = new PostgresAuditLogRepository(db, logger);
+  const adminUserRepo = new PostgresAdminUserRepository(db, logger);
+  const adminSessionRepo = new PostgresAdminSessionRepository(db, logger);
 
   // --- Infrastructure: Event Bus ---
   const eventBus = new InProcessEventBus(logger);
@@ -130,8 +135,28 @@ async function bootstrap(): Promise<void> {
   );
   routingRuleEvaluationService.initialize();
 
-  // --- Infrastructure: API Key Hashing ---
+  // --- Infrastructure: API Key Hashing & Password Hashing ---
   const apiKeyHashService = new HmacApiKeyHashService(config.apiKeySalt);
+  const passwordHashService = new BcryptPasswordHashService();
+
+  // --- Application Services: Admin User Management ---
+  const adminUserService = new AdminUserService(
+    adminUserRepo,
+    adminSessionRepo,
+    auditLogRepo,
+    passwordHashService,
+    apiKeyHashService,
+    config.session,
+    logger,
+  );
+
+  // Seed default admin if configured and no users exist
+  if (config.adminSeed.password) {
+    await adminUserService.ensureDefaultAdminExists(
+      config.adminSeed.username,
+      config.adminSeed.password,
+    );
+  }
 
   // --- Domain Services ---
   const accessResolver = new AccessResolver(categoryRepo, externalEntityRepo);
@@ -172,6 +197,13 @@ async function bootstrap(): Promise<void> {
     handler: () => emailRetentionService.purgeExpiredEmails().then(() => undefined),
   });
 
+  // --- Scheduled Task: Session Purge ---
+  scheduler.register({
+    name: 'admin-session-purge',
+    intervalMs: config.session.purgeIntervalMs,
+    handler: () => adminUserService.purgeExpiredSessions().then(() => undefined),
+  });
+
   // --- Application Services: Alerting ---
   const alertingService = new AlertingService(
     imapAccountRepo,
@@ -197,6 +229,7 @@ async function bootstrap(): Promise<void> {
     scopedEmailAccessService,
     emailIngestionService,
     connectionManager,
+    adminUserService,
     emailRetentionService,
     imapAccountRepository: imapAccountRepo,
     childEmailRepository: childEmailRepo,
