@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { ref, computed, readonly } from 'vue';
+import { ref, computed, readonly, watch } from 'vue';
 
 // Mock Nuxt auto-imports
 vi.stubGlobal('definePageMeta', vi.fn());
@@ -15,8 +15,16 @@ vi.stubGlobal('$fetch', vi.fn());
 vi.stubGlobal('ref', ref);
 vi.stubGlobal('computed', computed);
 vi.stubGlobal('readonly', readonly);
-vi.stubGlobal('watch', vi.fn());
+vi.stubGlobal('watch', watch);
 vi.stubGlobal(
   'defineNuxtRouteMiddleware',
   vi.fn((fn: unknown) => fn),
+);
+vi.stubGlobal(
+  'useAsyncData',
+  vi.fn((_key: string) => ({
+    data: ref(null),
+    status: ref('success'),
+    refresh: vi.fn(),
+  })),
 );
