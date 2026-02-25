@@ -18,3 +18,22 @@ export type {
 } from './emails';
 export { EMAIL_PAGE_SIZES, DATE_PRESETS } from './emails';
 export type { EmailPageSize, DatePreset } from './emails';
+export type { BulkAssignInput, BulkAssignResult } from './child-emails';
+export type {
+  CreateCategoryInput,
+  UpdateCategoryInput,
+  CategoryMembersInput,
+  CategoryMembersResult,
+} from './categories';
+export type {
+  RoutingRuleDto,
+  MatchCondition,
+  MatchCriteria,
+  TargetEndpoint,
+  CreateRoutingRuleInput,
+  UpdateRoutingRuleInput,
+  TestRuleInput,
+  TestRuleResult,
+  DispatchLogDto,
+} from './routing-rules';
+export { MatchField, MatchType, MatchOperator, HttpMethod, DispatchStatus } from './routing-rules';
