@@ -8,11 +8,12 @@ import { Plus } from 'lucide-vue-next';
 
 const { deleteEntity } = useExternalEntities();
 
-const { data: entities, status, refresh } = await useAsyncData('external-entities', () =>
+const { data: entities, status, refresh } = useAsyncData('external-entities', () =>
   useApi<ExternalEntityDto[]>('/api/external-entities'),
+  { lazy: true },
 );
 
-const isLoading = computed(() => status.value === 'pending');
+const isLoading = computed(() => status.value === 'pending' || status.value === 'idle');
 
 const deleteDialogOpen = ref(false);
 const entityToDelete = ref<string | null>(null);

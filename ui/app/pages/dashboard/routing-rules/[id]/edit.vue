@@ -12,17 +12,22 @@ const id = computed(() => route.params.id as string);
 
 const { updateRule, isUpdating } = useRoutingRules();
 
-const { data: rule, status } = await useAsyncData(
-  `routing-rule-edit-${id.value}`,
-  () => useApi<RoutingRuleDto>(`/api/routing-rules/${id.value}`),
-);
-
-const { data: imapAccounts } = await useAsyncData('imap-accounts-for-scope', () =>
-  useApi<ImapAccountDto[]>('/api/imap-accounts'),
-);
-const { data: categories } = await useAsyncData('categories-for-scope', () =>
-  useApi<CategoryDto[]>('/api/categories'),
-);
+const [
+  { data: rule, status },
+  { data: imapAccounts },
+  { data: categories },
+] = await Promise.all([
+  useAsyncData(
+    `routing-rule-edit-${id.value}`,
+    () => useApi<RoutingRuleDto>(`/api/routing-rules/${id.value}`),
+  ),
+  useAsyncData('imap-accounts-for-scope', () =>
+    useApi<ImapAccountDto[]>('/api/imap-accounts'),
+  ),
+  useAsyncData('categories-for-scope', () =>
+    useApi<CategoryDto[]>('/api/categories'),
+  ),
+]);
 
 const isLoading = computed(() => status.value === 'pending');
 

@@ -18,7 +18,7 @@ const {
   isPurging,
   triggerPurge,
   refreshAll,
-} = await useSystemHealth();
+} = useSystemHealth();
 
 // Page-local UI state
 const purgeDialogOpen = ref(false);

@@ -13,11 +13,12 @@ definePageMeta({
 
 const { deleteUser } = useAdminUsers();
 
-const { data: users, status, refresh } = await useAsyncData('admin-users', () =>
+const { data: users, status, refresh } = useAsyncData('admin-users', () =>
   useApi<AdminUserDto[]>('/api/admin-users'),
+  { lazy: true },
 );
 
-const isLoading = computed(() => status.value === 'pending');
+const isLoading = computed(() => status.value === 'pending' || status.value === 'idle');
 
 const deleteDialogOpen = ref(false);
 const deleteTargetId = ref('');

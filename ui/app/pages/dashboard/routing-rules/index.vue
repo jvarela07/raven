@@ -8,11 +8,12 @@ import { Plus } from 'lucide-vue-next';
 
 const { deleteRule, toggleActive } = useRoutingRules();
 
-const { data: rules, status, refresh } = await useAsyncData('routing-rules', () =>
+const { data: rules, status, refresh } = useAsyncData('routing-rules', () =>
   useApi<RoutingRuleDto[]>('/api/routing-rules'),
+  { lazy: true },
 );
 
-const isLoading = computed(() => status.value === 'pending');
+const isLoading = computed(() => status.value === 'pending' || status.value === 'idle');
 
 const deleteDialogOpen = ref(false);
 const ruleToDelete = ref<string | null>(null);

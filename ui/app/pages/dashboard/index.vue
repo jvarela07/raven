@@ -20,7 +20,7 @@ const {
   formatPollTime,
   formatEmailTime,
   getEmailRecipient,
-} = await useDashboard();
+} = useDashboard();
 </script>
 
 <template>

@@ -5,15 +5,17 @@ import BulkAssignDialog from '~/components/features/child-emails/BulkAssignDialo
 
 const { bulkAssign } = useChildEmails();
 
-const { data: childEmails, status, refresh } = await useAsyncData('child-emails', () =>
+const { data: childEmails, status, refresh } = useAsyncData('child-emails', () =>
   useApi<ChildEmailDto[]>('/api/child-emails', { params: { limit: 200, offset: 0 } }),
+  { lazy: true },
 );
 
-const { data: categories } = await useAsyncData('categories-for-assign', () =>
+const { data: categories } = useAsyncData('categories-for-assign', () =>
   useApi<CategoryDto[]>('/api/categories'),
+  { lazy: true },
 );
 
-const isLoading = computed(() => status.value === 'pending');
+const isLoading = computed(() => status.value === 'pending' || status.value === 'idle');
 
 const selectedIds = ref<string[]>([]);
 const bulkAssignDialogOpen = ref(false);

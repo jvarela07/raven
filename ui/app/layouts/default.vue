@@ -57,6 +57,7 @@ watch(() => route.path, () => {
 </script>
 
 <template>
+  <NuxtLoadingIndicator color="hsl(var(--primary))" />
   <div class="flex h-screen overflow-hidden">
     <AppSidebar />
 

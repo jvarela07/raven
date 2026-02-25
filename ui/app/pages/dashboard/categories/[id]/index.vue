@@ -12,19 +12,23 @@ const id = computed(() => route.params.id as string);
 
 const { deleteCategory, addMembers, removeMembers } = useCategories();
 
-const { data: category, status } = await useAsyncData(
-  `category-${id.value}`,
-  () => useApi<CategoryDto>(`/api/categories/${id.value}`),
-);
-
-const { data: members, refresh: refreshMembers } = await useAsyncData(
-  `category-members-${id.value}`,
-  () => useApi<ChildEmailDto[]>(`/api/categories/${id.value}/members`),
-);
-
-const { data: allChildEmails } = await useAsyncData('all-child-emails', () =>
-  useApi<ChildEmailDto[]>('/api/child-emails', { params: { limit: 500, offset: 0 } }),
-);
+const [
+  { data: category, status },
+  { data: members, refresh: refreshMembers },
+  { data: allChildEmails },
+] = await Promise.all([
+  useAsyncData(
+    `category-${id.value}`,
+    () => useApi<CategoryDto>(`/api/categories/${id.value}`),
+  ),
+  useAsyncData(
+    `category-members-${id.value}`,
+    () => useApi<ChildEmailDto[]>(`/api/categories/${id.value}/members`),
+  ),
+  useAsyncData('all-child-emails', () =>
+    useApi<ChildEmailDto[]>('/api/child-emails', { params: { limit: 500, offset: 0 } }),
+  ),
+]);
 
 const isLoading = computed(() => status.value === 'pending');
 

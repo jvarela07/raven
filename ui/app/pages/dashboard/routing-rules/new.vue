@@ -8,12 +8,17 @@ definePageMeta({ middleware: ['super-admin'] });
 
 const { createRule, isCreating } = useRoutingRules();
 
-const { data: imapAccounts } = await useAsyncData('imap-accounts-for-scope', () =>
-  useApi<ImapAccountDto[]>('/api/imap-accounts'),
-);
-const { data: categories } = await useAsyncData('categories-for-scope', () =>
-  useApi<CategoryDto[]>('/api/categories'),
-);
+const [
+  { data: imapAccounts },
+  { data: categories },
+] = await Promise.all([
+  useAsyncData('imap-accounts-for-scope', () =>
+    useApi<ImapAccountDto[]>('/api/imap-accounts'),
+  ),
+  useAsyncData('categories-for-scope', () =>
+    useApi<CategoryDto[]>('/api/categories'),
+  ),
+]);
 
 const scopeAccounts = computed(() =>
   (imapAccounts.value ?? []).map((a) => ({ id: a.id, name: a.name })),

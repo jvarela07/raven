@@ -3,24 +3,27 @@ import type { ImapAccountDto } from '~/types/imap-accounts';
 import type { RoutingRuleDto } from '~/types/routing-rules';
 import { formatTimeAgo, formatUptime } from '~/utils/formatDate';
 
-export async function useSystemHealth() {
+export function useSystemHealth() {
   const { toast } = useAppToast();
 
-  // ── Data fetching ───────────────────────────────────────────────
+  // ── Data fetching (lazy — all start immediately, none block navigation) ──
 
-  const { data: healthDetailed, refresh: refreshHealth } = await useAsyncData(
+  const { data: healthDetailed, refresh: refreshHealth } = useAsyncData(
     'health-detailed',
     () => useApi<HealthDetailedDto>('/health/detailed'),
+    { lazy: true },
   );
 
-  const { data: imapAccounts, refresh: refreshImap } = await useAsyncData(
+  const { data: imapAccounts, refresh: refreshImap } = useAsyncData(
     'health-imap',
     () => useApi<ImapAccountDto[]>('/api/imap-accounts'),
+    { lazy: true },
   );
 
-  const { data: routingRules, refresh: refreshRules } = await useAsyncData(
+  const { data: routingRules, refresh: refreshRules } = useAsyncData(
     'health-rules',
     () => useApi<RoutingRuleDto[]>('/api/routing-rules'),
+    { lazy: true },
   );
 
   // ── Refresh all ─────────────────────────────────────────────────

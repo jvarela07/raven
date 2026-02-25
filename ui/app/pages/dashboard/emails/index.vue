@@ -25,15 +25,17 @@ const offset = computed(() => {
   return val >= 0 ? val : 0;
 });
 
-// --- Fetch filter dropdown data ---
-const { data: childEmails, status: childEmailsStatus } = await useAsyncData(
+// --- Fetch filter dropdown data (lazy — don't block navigation) ---
+const { data: childEmails, status: childEmailsStatus } = useAsyncData(
   'child-emails-for-filter',
   () => useApi<ChildEmailDto[]>('/api/child-emails', { params: { limit: 100, offset: 0 } }),
+  { lazy: true },
 );
 
-const { data: categories, status: categoriesStatus } = await useAsyncData(
+const { data: categories, status: categoriesStatus } = useAsyncData(
   'categories-for-filter',
   () => useApi<CategoryDto[]>('/api/categories'),
+  { lazy: true },
 );
 
 // --- Fetch emails (reactive to route query changes) ---
@@ -51,13 +53,13 @@ const apiParams = computed(() => {
   return params;
 });
 
-const { data: emails, status: emailsStatus } = await useAsyncData(
+const { data: emails, status: emailsStatus } = useAsyncData(
   'emails',
   () => useApi<IngestedEmailDto[]>('/api/emails', { params: apiParams.value }),
-  { watch: [() => route.query] },
+  { lazy: true, watch: [() => route.query] },
 );
 
-const isLoading = computed(() => emailsStatus.value === 'pending');
+const isLoading = computed(() => emailsStatus.value === 'pending' || emailsStatus.value === 'idle');
 const hasMore = computed(() => (emails.value?.length ?? 0) >= limit.value);
 
 // --- URL sync helpers ---

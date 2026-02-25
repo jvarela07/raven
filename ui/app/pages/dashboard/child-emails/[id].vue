@@ -10,16 +10,20 @@ const id = computed(() => route.params.id as string);
 
 const { addMembers, removeMembers } = useCategories();
 
-const { data: childEmail, status } = await useAsyncData(
-  `child-email-${id.value}`,
-  () => useApi<ChildEmailDto>(`/api/child-emails/${id.value}`),
-);
+const [
+  { data: childEmail, status },
+  { data: allCategories },
+] = await Promise.all([
+  useAsyncData(
+    `child-email-${id.value}`,
+    () => useApi<ChildEmailDto>(`/api/child-emails/${id.value}`),
+  ),
+  useAsyncData('all-categories', () =>
+    useApi<CategoryDto[]>('/api/categories'),
+  ),
+]);
 
-const { data: allCategories } = await useAsyncData('all-categories', () =>
-  useApi<CategoryDto[]>('/api/categories'),
-);
-
-// Fetch member categories by checking each category's members
+// Fetch member categories (depends on allCategories — must stay sequential)
 const { data: memberCategories, refresh: refreshMemberships } = await useAsyncData(
   `child-email-categories-${id.value}`,
   async () => {

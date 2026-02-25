@@ -8,11 +8,12 @@ import { Plus } from 'lucide-vue-next';
 
 const { deleteCategory } = useCategories();
 
-const { data: categories, status, refresh } = await useAsyncData('categories', () =>
+const { data: categories, status, refresh } = useAsyncData('categories', () =>
   useApi<CategoryDto[]>('/api/categories'),
+  { lazy: true },
 );
 
-const isLoading = computed(() => status.value === 'pending');
+const isLoading = computed(() => status.value === 'pending' || status.value === 'idle');
 
 const deleteDialogOpen = ref(false);
 const categoryToDelete = ref<string | null>(null);

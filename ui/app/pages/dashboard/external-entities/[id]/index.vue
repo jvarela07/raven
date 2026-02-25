@@ -11,19 +11,23 @@ const id = computed(() => route.params.id as string);
 
 const { deleteEntity, setCategoryAccess } = useExternalEntities();
 
-const { data: entity, status } = await useAsyncData(
-  `entity-${id.value}`,
-  () => useApi<ExternalEntityDto>(`/api/external-entities/${id.value}`),
-);
-
-const { data: categoryAccessList, refresh: refreshAccess } = await useAsyncData(
-  `entity-access-${id.value}`,
-  () => useApi<CategoryEntityAccessDto[]>(`/api/external-entities/${id.value}/categories/access`),
-);
-
-const { data: allCategories } = await useAsyncData('all-categories', () =>
-  useApi<CategoryDto[]>('/api/categories'),
-);
+const [
+  { data: entity, status },
+  { data: categoryAccessList, refresh: refreshAccess },
+  { data: allCategories },
+] = await Promise.all([
+  useAsyncData(
+    `entity-${id.value}`,
+    () => useApi<ExternalEntityDto>(`/api/external-entities/${id.value}`),
+  ),
+  useAsyncData(
+    `entity-access-${id.value}`,
+    () => useApi<CategoryEntityAccessDto[]>(`/api/external-entities/${id.value}/categories/access`),
+  ),
+  useAsyncData('all-categories', () =>
+    useApi<CategoryDto[]>('/api/categories'),
+  ),
+]);
 
 const isLoading = computed(() => status.value === 'pending');
 

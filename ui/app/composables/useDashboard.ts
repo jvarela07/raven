@@ -5,32 +5,29 @@ import type { RoutingRuleDto } from '~/types/routing-rules';
 import type { ExternalEntityDto } from '~/types/external-entities';
 import { formatTimeAgo } from '~/utils/formatDate';
 
-export async function useDashboard() {
-  // ── Data fetching ───────────────────────────────────────────────
+export function useDashboard() {
+  // ── Data fetching (lazy — all start immediately, none block navigation) ──
 
-  const [
-    { data: healthReady },
-    { data: imapAccounts },
-    { data: recentEmails, refresh: refreshEmails },
-    { data: routingRules },
-    { data: externalEntities },
-  ] = await Promise.all([
-    useAsyncData('dashboard-health', () =>
-      useApi<HealthReadyDto>('/health/ready'),
-    ),
-    useAsyncData('dashboard-imap', () =>
-      useApi<ImapAccountDto[]>('/api/imap-accounts'),
-    ),
-    useAsyncData('dashboard-emails', () =>
-      useApi<IngestedEmailDto[]>('/api/emails', { params: { limit: 5, offset: 0 } }),
-    ),
-    useAsyncData('dashboard-rules', () =>
-      useApi<RoutingRuleDto[]>('/api/routing-rules'),
-    ),
-    useAsyncData('dashboard-entities', () =>
-      useApi<ExternalEntityDto[]>('/api/external-entities'),
-    ),
-  ]);
+  const { data: healthReady } = useAsyncData('dashboard-health', () =>
+    useApi<HealthReadyDto>('/health/ready'),
+    { lazy: true },
+  );
+  const { data: imapAccounts } = useAsyncData('dashboard-imap', () =>
+    useApi<ImapAccountDto[]>('/api/imap-accounts'),
+    { lazy: true },
+  );
+  const { data: recentEmails, refresh: refreshEmails } = useAsyncData('dashboard-emails', () =>
+    useApi<IngestedEmailDto[]>('/api/emails', { params: { limit: 5, offset: 0 } }),
+    { lazy: true },
+  );
+  const { data: routingRules } = useAsyncData('dashboard-rules', () =>
+    useApi<RoutingRuleDto[]>('/api/routing-rules'),
+    { lazy: true },
+  );
+  const { data: externalEntities } = useAsyncData('dashboard-entities', () =>
+    useApi<ExternalEntityDto[]>('/api/external-entities'),
+    { lazy: true },
+  );
 
   // ── Auto-refresh ────────────────────────────────────────────────
 

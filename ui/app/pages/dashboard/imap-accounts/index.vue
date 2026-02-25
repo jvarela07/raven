@@ -8,11 +8,12 @@ import { Plus } from 'lucide-vue-next';
 
 const { deleteAccount, testConnection, triggerPoll } = useImapAccounts();
 
-const { data: accounts, status, refresh } = await useAsyncData('imap-accounts', () =>
+const { data: accounts, status, refresh } = useAsyncData('imap-accounts', () =>
   useApi<ImapAccountDto[]>('/api/imap-accounts'),
+  { lazy: true },
 );
 
-const isLoading = computed(() => status.value === 'pending');
+const isLoading = computed(() => status.value === 'pending' || status.value === 'idle');
 
 const deleteDialogOpen = ref(false);
 const accountToDelete = ref<string | null>(null);
