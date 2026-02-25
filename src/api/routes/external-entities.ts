@@ -86,6 +86,16 @@ export function externalEntityRoutes(
     return reply.status(204).send();
   });
 
+  // GET /api/external-entities/:id/categories/access
+  app.get('/:id/categories/access', {
+    schema: { tags: ['External Entities'], description: 'Get category access for entity', params: toJsonSchema(uuidParamSchema) },
+    preHandler: [validate({ params: uuidParamSchema })],
+  }, async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const access = await deps.externalEntityService.getCategoryAccess(createExternalEntityId(id));
+    return reply.send({ data: access.map(toCategoryEntityAccessDto) });
+  });
+
   // PUT /api/external-entities/:id/categories/:categoryId/access
   app.put('/:id/categories/:categoryId/access', {
     schema: { tags: ['External Entities'], description: 'Set category access for entity', body: toJsonSchema(setCategoryAccessSchema) },

@@ -37,3 +37,12 @@ export type {
   DispatchLogDto,
 } from './routing-rules';
 export { MatchField, MatchType, MatchOperator, HttpMethod, DispatchStatus } from './routing-rules';
+export type {
+  ExternalEntityDto,
+  CategoryEntityAccessDto,
+  CreateExternalEntityInput,
+  CreateExternalEntityResult,
+  UpdateExternalEntityInput,
+  CategoryAccessRow,
+} from './external-entities';
+export { AccessStatus } from './external-entities';
