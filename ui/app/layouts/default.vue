@@ -9,6 +9,7 @@ import {
   Users,
   Activity,
   Shield,
+  Send,
 } from 'lucide-vue-next';
 import {
   Sheet,
@@ -22,22 +23,23 @@ const route = useRoute();
 
 const mobileMenuOpen = ref(false);
 
-const navItems = computed(() => {
+const mainNavItems = [
+  { label: 'Dashboard', icon: LayoutDashboard, to: '/dashboard', exact: true },
+  { label: 'IMAP Accounts', icon: Mail, to: '/dashboard/imap-accounts' },
+  { label: 'Emails', icon: Inbox, to: '/dashboard/emails' },
+  { label: 'Child Emails', icon: AtSign, to: '/dashboard/child-emails' },
+  { label: 'Categories', icon: Tag, to: '/dashboard/categories' },
+  { label: 'Routing Rules', icon: Route, to: '/dashboard/routing-rules' },
+  { label: 'External Entities', icon: Users, to: '/dashboard/external-entities' },
+];
+
+const adminNavItems = computed(() => {
   const items = [
-    { label: 'Dashboard', icon: LayoutDashboard, to: '/dashboard', exact: true },
-    { label: 'IMAP Accounts', icon: Mail, to: '/dashboard/imap-accounts' },
-    { label: 'Emails', icon: Inbox, to: '/dashboard/emails' },
-    { label: 'Child Emails', icon: AtSign, to: '/dashboard/child-emails' },
-    { label: 'Categories', icon: Tag, to: '/dashboard/categories' },
-    { label: 'Routing Rules', icon: Route, to: '/dashboard/routing-rules' },
-    { label: 'External Entities', icon: Users, to: '/dashboard/external-entities' },
+    ...(auth.isSuperAdmin
+      ? [{ label: 'Admin Users', icon: Shield, to: '/dashboard/admin-users' }]
+      : []),
     { label: 'System Health', icon: Activity, to: '/dashboard/health' },
   ];
-
-  if (auth.isSuperAdmin) {
-    items.push({ label: 'Admin Users', icon: Shield, to: '/dashboard/admin-users' });
-  }
-
   return items;
 });
 
@@ -61,23 +63,46 @@ watch(() => route.path, () => {
     <!-- Mobile sidebar -->
     <Sheet v-model:open="mobileMenuOpen">
       <SheetContent side="left" class="w-64 p-0">
-        <SheetHeader class="h-16 flex items-center px-4 border-b border-border">
-          <SheetTitle class="text-lg font-semibold">Raven</SheetTitle>
+        <SheetHeader class="h-16 flex items-center gap-2 px-4 border-b border-border">
+          <Send class="h-5 w-5 shrink-0 text-primary" />
+          <SheetTitle class="text-lg font-bold tracking-tight">Raven</SheetTitle>
         </SheetHeader>
 
         <nav class="py-4">
-          <ul class="space-y-1 px-2">
-            <li v-for="item in navItems" :key="item.to">
+          <ul class="space-y-0.5 px-2">
+            <li v-for="item in mainNavItems" :key="item.to">
               <NuxtLink
                 :to="item.to"
                 class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors"
                 :class="
                   isActive(item)
-                    ? 'bg-accent text-primary'
-                    : 'text-foreground hover:bg-accent hover:text-accent-foreground'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
                 "
               >
-                <component :is="item.icon" class="h-5 w-5 shrink-0" />
+                <component :is="item.icon" class="h-4 w-4 shrink-0" />
+                <span>{{ item.label }}</span>
+              </NuxtLink>
+            </li>
+
+            <!-- Administration section -->
+            <li class="pt-4 pb-1 px-3">
+              <span class="text-[0.6rem] font-semibold uppercase tracking-widest text-muted-foreground">
+                Administration
+              </span>
+            </li>
+
+            <li v-for="item in adminNavItems" :key="item.to">
+              <NuxtLink
+                :to="item.to"
+                class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors"
+                :class="
+                  isActive(item)
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                "
+              >
+                <component :is="item.icon" class="h-4 w-4 shrink-0" />
                 <span>{{ item.label }}</span>
               </NuxtLink>
             </li>

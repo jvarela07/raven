@@ -46,3 +46,17 @@ export type {
   CategoryAccessRow,
 } from './external-entities';
 export { AccessStatus } from './external-entities';
+export type {
+  HealthBasicDto,
+  HealthReadyDto,
+  ImapAccountHealthDto,
+  HealthDetailedDto,
+  AccountPurgeResultDto,
+  PurgeResultDto,
+} from './health';
+export type {
+  AdminUserDto,
+  CreateAdminUserInput,
+  UpdateAdminUserInput,
+  ChangePasswordInput,
+} from './admin-users';

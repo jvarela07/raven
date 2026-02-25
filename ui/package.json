@@ -39,6 +39,7 @@
     "eslint": "^9.39.3",
     "happy-dom": "^20.7.0",
     "prettier": "^3.8.1",
+    "tailwindcss-animate": "^1.0.7",
     "vitest": "^4.0.18"
   }
 }

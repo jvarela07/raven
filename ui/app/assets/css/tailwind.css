@@ -8,7 +8,7 @@
     --background: 0 0% 100%;           /* #ffffff */
     --foreground: 222 47% 11%;         /* #111827 */
 
-    --card: 210 20% 96%;              /* #f3f4f6 */
+    --card: 0 0% 100%;               /* #ffffff */
     --card-foreground: 222 47% 11%;   /* #111827 */
 
     --popover: 0 0% 100%;
@@ -31,6 +31,11 @@
 
     --success: 142 76% 36%;           /* #16a34a */
     --warning: 32 95% 44%;            /* #d97706 */
+
+    --primary-light: 214 95% 93%;    /* #dbeafe */
+    --success-light: 142 77% 93%;    /* #dcfce7 */
+    --warning-light: 48 96% 89%;     /* #fef3c7 */
+    --danger-light: 0 93% 94%;       /* #fee2e2 */
 
     --border: 220 13% 91%;            /* #e5e7eb */
     --input: 220 13% 91%;
@@ -75,6 +80,11 @@
 
     --success: 142 76% 36%;
     --warning: 32 95% 44%;
+
+    --primary-light: 217 91% 20%;
+    --success-light: 142 76% 15%;
+    --warning-light: 32 95% 18%;
+    --danger-light: 0 63% 18%;
 
     --border: 216 34% 17%;
     --input: 216 34% 17%;

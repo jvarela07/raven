@@ -10,6 +10,10 @@ export default defineNuxtConfig({
     port: 3001,
   },
 
+  components: [
+    { path: '~/components', pathPrefix: false },
+  ],
+
   modules: [
     '@nuxtjs/tailwindcss',
     '@nuxtjs/color-mode',
@@ -22,6 +26,10 @@ export default defineNuxtConfig({
     public: {
       apiUrl: '',
     },
+  },
+
+  tailwindcss: {
+    cssPath: '~/assets/css/tailwind.css',
   },
 
   colorMode: {
