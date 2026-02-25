@@ -80,11 +80,11 @@ function handleCategoryChange(value: string) {
 }
 
 watch(localDateFrom, () => {
-  emitFiltersImmediate();
+  emitFilterUpdate();
 });
 
 watch(localDateTo, () => {
-  emitFiltersImmediate();
+  emitFilterUpdate();
 });
 
 // --- Date presets ---

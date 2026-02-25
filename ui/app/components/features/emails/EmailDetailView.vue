@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { IngestedEmailDto } from '~/types/emails';
-import { useTimeAgo } from '@vueuse/core';
+import { formatTimeAgo } from '~/utils/formatDate';
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { ShieldAlert, Paperclip, FileText, ChevronDown } from 'lucide-vue-next';
@@ -23,19 +23,21 @@ function formatFullDate(isoString: string): string {
 }
 
 function formatRelativeDate(isoString: string): string {
-  return useTimeAgo(new Date(isoString)).value;
+  return formatTimeAgo(isoString);
 }
 
-const sanitizedHtml = computed(() => {
-  if (!props.email.bodyHtml) return '';
-  return `<!DOCTYPE html>
+const HTML_PREFIX = `<!DOCTYPE html>
 <html>
 <head>
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">
   <style>body { font-family: sans-serif; font-size: 14px; margin: 8px; color: #111827; }</style>
 </head>
-<body>${props.email.bodyHtml}</body>
-</html>`;
+<body>`;
+const HTML_SUFFIX = `</body></html>`;
+
+const sanitizedHtml = computed(() => {
+  if (!props.email.bodyHtml) return '';
+  return HTML_PREFIX + props.email.bodyHtml + HTML_SUFFIX;
 });
 
 const headerEntries = computed(() => Object.entries(props.email.headers));

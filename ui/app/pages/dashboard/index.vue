@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
+import { Button } from '~/components/ui/button';
 
 const {
   healthLabel,
@@ -107,73 +108,95 @@ const {
     <!-- Two-column: IMAP Status + Recent Emails -->
     <div class="grid gap-6 lg:grid-cols-2">
       <!-- IMAP Account Status -->
-      <Card data-testid="imap-status">
-        <CardHeader>
-          <CardTitle class="text-sm font-semibold">IMAP Account Status</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div v-if="!imapAccounts || imapAccounts.length === 0" class="text-sm text-muted-foreground">
-            No IMAP accounts configured
-          </div>
-          <div v-else class="flex flex-col gap-2.5">
-            <NuxtLink
-              v-for="account in imapAccounts"
-              :key="account.id"
-              :to="`/dashboard/imap-accounts/${account.id}`"
-              class="flex items-center justify-between rounded-md bg-muted/50 px-3 py-2.5 hover:bg-muted transition-colors"
-              :data-testid="`imap-row-${account.id}`"
-            >
-              <div class="flex items-center gap-2.5">
-                <span
-                  class="inline-block h-2 w-2 rounded-full"
-                  :class="getAccountHealthDot(account)"
-                />
-                <span class="text-sm font-medium">{{ account.connectionConfig.username }}</span>
-              </div>
-              <span
-                v-if="getAccountStatusText(account)"
-                class="text-xs"
-                :class="account.health.connectionState === 'ERROR' ? 'text-yellow-600 dark:text-yellow-400' : 'text-muted-foreground'"
+      <NuxtErrorBoundary>
+        <Card data-testid="imap-status">
+          <CardHeader>
+            <CardTitle class="text-sm font-semibold">IMAP Account Status</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div v-if="!imapAccounts || imapAccounts.length === 0" class="text-sm text-muted-foreground">
+              No IMAP accounts configured
+            </div>
+            <div v-else class="flex flex-col gap-2.5">
+              <NuxtLink
+                v-for="account in imapAccounts"
+                :key="account.id"
+                :to="`/dashboard/imap-accounts/${account.id}`"
+                class="flex items-center justify-between rounded-md bg-muted/50 px-3 py-2.5 hover:bg-muted transition-colors"
+                :data-testid="`imap-row-${account.id}`"
               >
-                {{ getAccountStatusText(account) }}
-              </span>
-              <span v-else class="text-xs text-muted-foreground">
-                {{ formatPollTime(account.health.lastSuccessfulPoll) }}
-              </span>
-            </NuxtLink>
-          </div>
-        </CardContent>
-      </Card>
+                <div class="flex items-center gap-2.5">
+                  <span
+                    class="inline-block h-2 w-2 rounded-full"
+                    :class="getAccountHealthDot(account)"
+                  />
+                  <span class="text-sm font-medium">{{ account.connectionConfig.username }}</span>
+                </div>
+                <span
+                  v-if="getAccountStatusText(account)"
+                  class="text-xs"
+                  :class="account.health.connectionState === 'ERROR' ? 'text-yellow-600 dark:text-yellow-400' : 'text-muted-foreground'"
+                >
+                  {{ getAccountStatusText(account) }}
+                </span>
+                <span v-else class="text-xs text-muted-foreground">
+                  {{ formatPollTime(account.health.lastSuccessfulPoll) }}
+                </span>
+              </NuxtLink>
+            </div>
+          </CardContent>
+        </Card>
+        <template #error="{ error, clearError }">
+          <Card data-testid="imap-status-error">
+            <CardContent class="p-6 text-center">
+              <p class="text-sm text-destructive">Failed to load IMAP status</p>
+              <p class="text-xs text-muted-foreground mt-1">{{ error.message }}</p>
+              <Button variant="outline" size="sm" class="mt-2" @click="clearError">Retry</Button>
+            </CardContent>
+          </Card>
+        </template>
+      </NuxtErrorBoundary>
 
       <!-- Recently Ingested Emails -->
-      <Card data-testid="recent-emails">
-        <CardHeader>
-          <CardTitle class="text-sm font-semibold">Recently Ingested Emails</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div v-if="!recentEmails || recentEmails.length === 0" class="text-sm text-muted-foreground">
-            No recent emails
-          </div>
-          <div v-else class="flex flex-col gap-3">
-            <div
-              v-for="email in recentEmails"
-              :key="email.id"
-              class="flex gap-3"
-              :data-testid="`email-row-${email.id}`"
-            >
-              <span class="text-xs text-muted-foreground whitespace-nowrap pt-0.5 w-16 shrink-0">
-                {{ formatEmailTime(email.ingestedAt) }}
-              </span>
-              <div class="min-w-0">
-                <div class="text-sm font-medium truncate">{{ email.subject }}</div>
-                <div class="text-xs text-muted-foreground truncate">
-                  {{ email.sender }} → {{ getEmailRecipient(email) }}
+      <NuxtErrorBoundary>
+        <Card data-testid="recent-emails">
+          <CardHeader>
+            <CardTitle class="text-sm font-semibold">Recently Ingested Emails</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div v-if="!recentEmails || recentEmails.length === 0" class="text-sm text-muted-foreground">
+              No recent emails
+            </div>
+            <div v-else class="flex flex-col gap-3">
+              <div
+                v-for="email in recentEmails"
+                :key="email.id"
+                class="flex gap-3"
+                :data-testid="`email-row-${email.id}`"
+              >
+                <span class="text-xs text-muted-foreground whitespace-nowrap pt-0.5 w-16 shrink-0">
+                  {{ formatEmailTime(email.ingestedAt) }}
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm font-medium truncate">{{ email.subject }}</div>
+                  <div class="text-xs text-muted-foreground truncate">
+                    {{ email.sender }} → {{ getEmailRecipient(email) }}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+        <template #error="{ error, clearError }">
+          <Card data-testid="recent-emails-error">
+            <CardContent class="p-6 text-center">
+              <p class="text-sm text-destructive">Failed to load recent emails</p>
+              <p class="text-xs text-muted-foreground mt-1">{{ error.message }}</p>
+              <Button variant="outline" size="sm" class="mt-2" @click="clearError">Retry</Button>
+            </CardContent>
+          </Card>
+        </template>
+      </NuxtErrorBoundary>
     </div>
   </div>
 </template>

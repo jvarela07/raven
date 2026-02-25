@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ExternalEntityDto } from '~/types/external-entities';
-import { useDebounceFn, useTimeAgo } from '@vueuse/core';
+import { useDebounceFn } from '@vueuse/core';
+import { formatTimeAgo } from '~/utils/formatDate';
 import { Input } from '~/components/ui/input';
 import {
   Table,
@@ -50,7 +51,7 @@ function toggleSort() {
 }
 
 function formatDate(isoString: string): string {
-  return useTimeAgo(new Date(isoString)).value;
+  return formatTimeAgo(isoString);
 }
 
 function truncateUrl(url: string | null): string {

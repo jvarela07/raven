@@ -40,6 +40,7 @@
     "happy-dom": "^20.7.0",
     "prettier": "^3.8.1",
     "tailwindcss-animate": "^1.0.7",
+    "vite-plugin-compression2": "^2.4.0",
     "vitest": "^4.0.18"
   }
 }

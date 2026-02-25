@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ImapAccountDto } from '~/types/imap-accounts';
-import { useDebounceFn, useTimeAgo } from '@vueuse/core';
+import { useDebounceFn } from '@vueuse/core';
+import { formatTimeAgo } from '~/utils/formatDate';
 import { Input } from '~/components/ui/input';
 import {
   Table,
@@ -67,7 +68,7 @@ function toggleSort(field: SortField) {
 
 function formatLastPoll(isoString: string | null): string {
   if (!isoString) return 'Never';
-  return useTimeAgo(new Date(isoString)).value;
+  return formatTimeAgo(isoString);
 }
 
 const filteredAndSortedAccounts = computed(() => {

@@ -20,6 +20,8 @@ export const useAuthStore = defineStore('auth', () => {
       credentials: 'include',
     });
     user.value = response.data.user;
+    const sessionHint = useCookie('raven-session-hint', { maxAge: 60 * 60 * 24 });
+    sessionHint.value = '1';
   }
 
   async function logout() {
@@ -32,6 +34,8 @@ export const useAuthStore = defineStore('auth', () => {
       // Logout should clear state even if the request fails
     }
     user.value = null;
+    const sessionHint = useCookie('raven-session-hint');
+    sessionHint.value = null;
     await navigateTo('/login');
   }
 

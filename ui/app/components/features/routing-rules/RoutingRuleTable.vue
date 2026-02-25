@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { RoutingRuleDto } from '~/types/routing-rules';
-import { useDebounceFn, useTimeAgo } from '@vueuse/core';
+import { useDebounceFn } from '@vueuse/core';
+import { formatTimeAgo } from '~/utils/formatDate';
 import { Input } from '~/components/ui/input';
 import {
   Table,
@@ -61,7 +62,7 @@ function toggleSort(field: SortField) {
 }
 
 function formatTime(isoString: string): string {
-  return useTimeAgo(new Date(isoString)).value;
+  return formatTimeAgo(isoString);
 }
 
 function getScopeLabel(rule: RoutingRuleDto): string {

@@ -8,28 +8,29 @@ import { formatTimeAgo } from '~/utils/formatDate';
 export async function useDashboard() {
   // ── Data fetching ───────────────────────────────────────────────
 
-  const { data: healthReady } = await useAsyncData('dashboard-health', () =>
-    useApi<HealthReadyDto>('/health/ready'),
-  );
-
-  const { data: imapAccounts } = await useAsyncData('dashboard-imap', () =>
-    useApi<ImapAccountDto[]>('/api/imap-accounts'),
-  );
-
-  const {
-    data: recentEmails,
-    refresh: refreshEmails,
-  } = await useAsyncData('dashboard-emails', () =>
-    useApi<IngestedEmailDto[]>('/api/emails', { params: { limit: 5, offset: 0 } }),
-  );
-
-  const { data: routingRules } = await useAsyncData('dashboard-rules', () =>
-    useApi<RoutingRuleDto[]>('/api/routing-rules'),
-  );
-
-  const { data: externalEntities } = await useAsyncData('dashboard-entities', () =>
-    useApi<ExternalEntityDto[]>('/api/external-entities'),
-  );
+  const [
+    { data: healthReady },
+    { data: imapAccounts },
+    { data: recentEmails, refresh: refreshEmails },
+    { data: routingRules },
+    { data: externalEntities },
+  ] = await Promise.all([
+    useAsyncData('dashboard-health', () =>
+      useApi<HealthReadyDto>('/health/ready'),
+    ),
+    useAsyncData('dashboard-imap', () =>
+      useApi<ImapAccountDto[]>('/api/imap-accounts'),
+    ),
+    useAsyncData('dashboard-emails', () =>
+      useApi<IngestedEmailDto[]>('/api/emails', { params: { limit: 5, offset: 0 } }),
+    ),
+    useAsyncData('dashboard-rules', () =>
+      useApi<RoutingRuleDto[]>('/api/routing-rules'),
+    ),
+    useAsyncData('dashboard-entities', () =>
+      useApi<ExternalEntityDto[]>('/api/external-entities'),
+    ),
+  ]);
 
   // ── Auto-refresh ────────────────────────────────────────────────
 
@@ -37,7 +38,9 @@ export async function useDashboard() {
 
   onMounted(() => {
     refreshInterval = setInterval(() => {
-      refreshEmails();
+      if (document.visibilityState === 'visible') {
+        refreshEmails();
+      }
     }, 30_000);
   });
 

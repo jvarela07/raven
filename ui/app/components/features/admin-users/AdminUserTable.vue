@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AdminUserDto } from '~/types/admin-users';
-import { useTimeAgo } from '@vueuse/core';
+import { formatTimeAgo } from '~/utils/formatDate';
 import {
   Table,
   TableBody,
@@ -39,7 +39,7 @@ function getInitials(username: string): string {
 
 function formatDate(isoString: string | null): string {
   if (!isoString) return 'Never';
-  return useTimeAgo(new Date(isoString)).value;
+  return formatTimeAgo(isoString);
 }
 
 function formatAbsoluteDate(isoString: string): string {

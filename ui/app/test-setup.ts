@@ -12,6 +12,10 @@ vi.stubGlobal(
 );
 vi.stubGlobal('useRuntimeConfig', vi.fn(() => ({ public: { apiUrl: '' } })));
 vi.stubGlobal('$fetch', vi.fn());
+vi.stubGlobal(
+  'useCookie',
+  vi.fn(() => ({ value: null })),
+);
 vi.stubGlobal('ref', ref);
 vi.stubGlobal('computed', computed);
 vi.stubGlobal('readonly', readonly);

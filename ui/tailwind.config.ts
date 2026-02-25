@@ -3,7 +3,6 @@ import animate from 'tailwindcss-animate';
 
 export default {
   // darkMode handled by @nuxtjs/tailwindcss module
-  content: [],
   theme: {
     extend: {
       colors: {

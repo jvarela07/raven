@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { IngestedEmailDto } from '~/types/emails';
 import { EMAIL_PAGE_SIZES } from '~/types/emails';
-import { useTimeAgo } from '@vueuse/core';
+import { formatTimeAgo } from '~/utils/formatDate';
 import { Card, CardContent } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import {
@@ -37,7 +37,7 @@ function truncateText(text: string | null, maxLength: number): string {
 }
 
 function formatRelativeDate(isoString: string): string {
-  return useTimeAgo(new Date(isoString)).value;
+  return formatTimeAgo(isoString);
 }
 
 function formatAbsoluteDate(isoString: string): string {

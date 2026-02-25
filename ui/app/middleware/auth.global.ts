@@ -9,10 +9,15 @@ export default defineNuxtRouteMiddleware(async (to) => {
     return;
   }
 
-  // Check session on server-side render or if no cached user
+  // Check session — skip API call if no session hint cookie exists
   if (!auth.isAuthenticated) {
+    const sessionHint = useCookie('raven-session-hint');
+    if (!sessionHint.value) {
+      return navigateTo('/login');
+    }
     await auth.fetchMe();
     if (!auth.isAuthenticated) {
+      sessionHint.value = null;
       return navigateTo('/login');
     }
   }
