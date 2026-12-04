@@ -6,6 +6,7 @@ const startTime = Date.now();
 export function healthRoutes(
   app: FastifyInstance,
   opts: FastifyPluginOptions & { deps: ServerDependencies; adminAuth?: preHandlerHookHandler },
+  done: (err?: Error) => void,
 ): void {
   const { deps, adminAuth } = opts;
 
@@ -73,4 +74,6 @@ export function healthRoutes(
       });
     });
   }
+
+  done();
 }
