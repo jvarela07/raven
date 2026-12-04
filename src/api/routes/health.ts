@@ -1,11 +1,11 @@
-import type { FastifyInstance, FastifyPluginOptions, preHandlerHookHandler } from 'fastify';
+import type { FastifyInstance, FastifyPluginOptions, preHandlerAsyncHookHandler } from 'fastify';
 import type { ServerDependencies } from '../server.js';
 
 const startTime = Date.now();
 
 export function healthRoutes(
   app: FastifyInstance,
-  opts: FastifyPluginOptions & { deps: ServerDependencies; adminAuth?: preHandlerHookHandler },
+  opts: FastifyPluginOptions & { deps: ServerDependencies; adminAuth?: preHandlerAsyncHookHandler },
   done: (err?: Error) => void,
 ): void {
   const { deps, adminAuth } = opts;

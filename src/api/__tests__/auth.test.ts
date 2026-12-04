@@ -2,7 +2,6 @@ import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import {
   createTestServer,
-  TEST_SESSION_TOKEN,
   TEST_ADMIN_USER,
   createSessionCookie,
   type TestDeps,

@@ -1,0 +1,28 @@
+
+> raven@0.1.0 typecheck
+> tsc --noEmit
+
+src/api/__tests__/retention.test.ts(27,15): error TS2352: Conversion of type 'EmailRetentionService' to type '{ purgeExpiredEmails: Mock<Procedure | Constructable>; }' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Types of property 'purgeExpiredEmails' are incompatible.
+    Type '() => Promise<PurgeResult>' is not comparable to type 'Mock<Procedure | Constructable>'.
+      Type '() => Promise<PurgeResult>' is not comparable to type 'MockInstance<Procedure | Constructable> & { (...args: any[]): any; new (...args: any[]): any; } & {}'.
+        Type '() => Promise<PurgeResult>' is not comparable to type 'MockInstance<Procedure | Constructable>'.
+src/api/__tests__/retention.test.ts(48,15): error TS2352: Conversion of type 'EmailRetentionService' to type '{ purgeExpiredEmails: Mock<Procedure | Constructable>; }' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Types of property 'purgeExpiredEmails' are incompatible.
+    Type '() => Promise<PurgeResult>' is not comparable to type 'Mock<Procedure | Constructable>'.
+      Type '() => Promise<PurgeResult>' is not comparable to type 'MockInstance<Procedure | Constructable> & { (...args: any[]): any; new (...args: any[]): any; } & {}'.
+        Type '() => Promise<PurgeResult>' is not comparable to type 'MockInstance<Procedure | Constructable>'.
+src/application/services/__tests__/email-ingestion-service.test.ts(22,3): error TS2741: Property 'incrementCircuitBreakerTrip' is missing in type '{ incrementEmailsIngested: Mock<Procedure>; incrementRuleMatch: Mock<Procedure>; incrementDispatchSuccess: Mock<Procedure>; ... 6 more ...; getMetrics: Mock<...>; }' but required in type 'MetricsCollector'.
+src/application/services/__tests__/email-ingestion-service.test.ts(184,5): error TS2741: Property 'findAll' is missing in type '{ findById: Mock<Procedure>; findByAddress: Mock<Procedure>; findByImapAccount: Mock<Procedure>; findOrCreateByAddress: Mock<Procedure>; create: Mock<...>; update: Mock<...>; delete: Mock<...>; }' but required in type 'ChildEmailRepository'.
+src/application/services/__tests__/email-ingestion-service.test.ts(193,5): error TS2741: Property 'deleteExpiredEmails' is missing in type '{ findById: Mock<Procedure>; findByMessageId: Mock<Procedure>; search: Mock<Procedure>; create: Mock<Procedure>; markDeletedFromImap: Mock<...>; delete: Mock<...>; countByChildEmail: Mock<...>; }' but required in type 'IngestedEmailRepository'.
+src/application/services/__tests__/external-entity-service.test.ts(173,23): error TS2532: Object is possibly 'undefined'.
+src/application/services/__tests__/imap-connection-manager.test.ts(16,3): error TS2741: Property 'incrementCircuitBreakerTrip' is missing in type '{ incrementEmailsIngested: Mock<Procedure>; incrementRuleMatch: Mock<Procedure>; incrementDispatchSuccess: Mock<Procedure>; ... 6 more ...; getMetrics: Mock<...>; }' but required in type 'MetricsCollector'.
+src/application/services/__tests__/routing-rule-evaluation-service.test.ts(145,5): error TS2741: Property 'deleteExpiredEmails' is missing in type '{ findById: Mock<Procedure>; findByMessageId: Mock<Procedure>; search: Mock<Procedure>; create: Mock<Procedure>; markDeletedFromImap: Mock<...>; delete: Mock<...>; countByChildEmail: Mock<...>; }' but required in type 'IngestedEmailRepository'.
+src/application/services/__tests__/routing-rule-evaluation-service.test.ts(155,5): error TS2741: Property 'countByStatusSince' is missing in type '{ findById: Mock<Procedure>; findByEmailId: Mock<Procedure>; findByRuleId: Mock<Procedure>; create: Mock<Procedure>; }' but required in type 'DispatchLogRepository'.
+src/application/services/__tests__/routing-rule-evaluation-service.test.ts(214,3): error TS2304: Cannot find name 'afterEach'.
+src/application/services/__tests__/scoped-email-access-service.test.ts(149,25): error TS2352: Conversion of type '{ findById: Mock<Procedure>; findByMessageId: Mock<Procedure>; search: Mock<Procedure>; create: Mock<Procedure>; markDeletedFromImap: Mock<...>; delete: Mock<...>; countByChildEmail: Mock<...>; }' to type 'IngestedEmailRepository' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Property 'deleteExpiredEmails' is missing in type '{ findById: Mock<Procedure>; findByMessageId: Mock<Procedure>; search: Mock<Procedure>; create: Mock<Procedure>; markDeletedFromImap: Mock<...>; delete: Mock<...>; countByChildEmail: Mock<...>; }' but required in type 'IngestedEmailRepository'.
+src/application/services/__tests__/scoped-email-access-service.test.ts(194,14): error TS2532: Object is possibly 'undefined'.
+src/application/services/__tests__/scoped-email-access-service.test.ts(195,14): error TS2532: Object is possibly 'undefined'.
+src/application/services/__tests__/scoped-email-access-service.test.ts(250,14): error TS2532: Object is possibly 'undefined'.
+src/infrastructure/persistence/__tests__/postgres-dispatch-log-repository.test.ts(110,9): error TS2322: Type 'null' is not assignable to type 'string | undefined'.

@@ -1,13 +1,12 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import type { FastifyInstance } from 'fastify';
-import { createTestServer, ADMIN_AUTH_HEADER, type TestDeps } from './helpers.js';
+import { createTestServer, ADMIN_AUTH_HEADER } from './helpers.js';
 
 describe('Request Validation', () => {
   let server: FastifyInstance;
-  let deps: TestDeps;
 
   beforeAll(async () => {
-    ({ server, deps } = await createTestServer());
+    ({ server } = await createTestServer());
   });
 
   afterAll(async () => {

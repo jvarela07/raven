@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { createTestServer, ADMIN_AUTH_HEADER, type TestDeps } from './helpers.js';
-import type { EmailRetentionService } from '../../application/services/index.js';
 
 describe('POST /api/retention/purge', () => {
   let server: FastifyInstance;

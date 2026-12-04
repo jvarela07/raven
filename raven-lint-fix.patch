@@ -1,0 +1,404 @@
+diff --git a/src/api/__tests__/admin-auth.test.ts b/src/api/__tests__/admin-auth.test.ts
+index 66f3e8c..c90627b 100644
+--- a/src/api/__tests__/admin-auth.test.ts
++++ b/src/api/__tests__/admin-auth.test.ts
+@@ -1,13 +1,12 @@
+ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+ import type { FastifyInstance } from 'fastify';
+-import { createTestServer, createMockConfig, ADMIN_AUTH_HEADER, type TestDeps } from './helpers.js';
++import { createTestServer, createMockConfig, ADMIN_AUTH_HEADER } from './helpers.js';
+ 
+ describe('Admin authentication', () => {
+   let server: FastifyInstance;
+-  let deps: TestDeps;
+ 
+   beforeAll(async () => {
+-    ({ server, deps } = await createTestServer());
++    ({ server } = await createTestServer());
+   });
+ 
+   afterAll(async () => {
+diff --git a/src/api/__tests__/admin-users.test.ts b/src/api/__tests__/admin-users.test.ts
+index 7cca2bf..24ebb27 100644
+--- a/src/api/__tests__/admin-users.test.ts
++++ b/src/api/__tests__/admin-users.test.ts
+@@ -6,10 +6,9 @@ import { AdminRole } from '../../domain/value-objects/index.js';
+ 
+ describe('Admin user management routes', () => {
+   let server: FastifyInstance;
+-  let deps: TestDeps;
+ 
+   beforeAll(async () => {
+-    ({ server, deps } = await createTestServer());
++    ({ server } = await createTestServer());
+   });
+ 
+   afterAll(async () => {
+diff --git a/src/api/__tests__/auth.test.ts b/src/api/__tests__/auth.test.ts
+index 7c0c5f0..958d9f3 100644
+--- a/src/api/__tests__/auth.test.ts
++++ b/src/api/__tests__/auth.test.ts
+@@ -2,7 +2,6 @@ import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
+ import type { FastifyInstance } from 'fastify';
+ import {
+   createTestServer,
+-  TEST_SESSION_TOKEN,
+   TEST_ADMIN_USER,
+   createSessionCookie,
+   type TestDeps,
+diff --git a/src/api/__tests__/health.test.ts b/src/api/__tests__/health.test.ts
+index 4a1848d..f49921a 100644
+--- a/src/api/__tests__/health.test.ts
++++ b/src/api/__tests__/health.test.ts
+@@ -1,17 +1,15 @@
+-import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
++import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
+ import type { FastifyInstance } from 'fastify';
+ import { createTestServer, ADMIN_AUTH_HEADER, type TestDeps } from './helpers.js';
+ import type { ImapAccount } from '../../domain/entities/index.js';
+ import { ConnectionState } from '../../domain/entities/index.js';
+-import type { ImapAccountId } from '../../shared/types/index.js';
+ import { createImapAccountId } from '../../shared/types/index.js';
+ 
+ describe('Health endpoint', () => {
+   let server: FastifyInstance;
+-  let deps: TestDeps;
+ 
+   beforeAll(async () => {
+-    ({ server, deps } = await createTestServer());
++    ({ server } = await createTestServer());
+   });
+ 
+   afterAll(async () => {
+@@ -52,15 +50,15 @@ describe('Health endpoint', () => {
+ });
+ 
+ describe('GET /health/ready', () => {
+-  let server: FastifyInstance;
+-  let deps: TestDeps;
++  let server: FastifyInstance | undefined;
+ 
+-  afterAll(async () => {
+-    if (server) await server.close();
++  afterEach(async () => {
++    await server?.close();
++    server = undefined;
+   });
+ 
+   it('should return 200 when DB healthy and pollers active', async () => {
+-    ({ server, deps } = await createTestServer());
++    ({ server } = await createTestServer());
+     const response = await server.inject({ method: 'GET', url: '/health/ready' });
+ 
+     expect(response.statusCode).toBe(200);
+@@ -71,7 +69,7 @@ describe('GET /health/ready', () => {
+   });
+ 
+   it('should return 503 when DB is unhealthy', async () => {
+-    ({ server, deps } = await createTestServer({
++    ({ server } = await createTestServer({
+       databaseHealthCheck: { isHealthy: vi.fn().mockResolvedValue(false) },
+     }));
+     const response = await server.inject({ method: 'GET', url: '/health/ready' });
+@@ -83,7 +81,7 @@ describe('GET /health/ready', () => {
+   });
+ 
+   it('should return 503 when no pollers are active', async () => {
+-    ({ server, deps } = await createTestServer({
++    ({ server } = await createTestServer({
+       connectionManager: {
+         startPolling: vi.fn().mockResolvedValue(undefined),
+         stopPolling: vi.fn(),
+@@ -103,18 +101,19 @@ describe('GET /health/ready', () => {
+   });
+ 
+   it('should not require authentication', async () => {
+-    ({ server, deps } = await createTestServer());
++    ({ server } = await createTestServer());
+     const response = await server.inject({ method: 'GET', url: '/health/ready' });
+     expect(response.statusCode).toBe(200);
+   });
+ });
+ 
+ describe('GET /health/detailed', () => {
+-  let server: FastifyInstance;
++  let server: FastifyInstance | undefined;
+   let deps: TestDeps;
+ 
+-  afterAll(async () => {
+-    if (server) await server.close();
++  afterEach(async () => {
++    await server?.close();
++    server = undefined;
+   });
+ 
+   it('should return 401 without admin auth', async () => {
+diff --git a/src/api/__tests__/metrics.test.ts b/src/api/__tests__/metrics.test.ts
+index ed248cb..323217d 100644
+--- a/src/api/__tests__/metrics.test.ts
++++ b/src/api/__tests__/metrics.test.ts
+@@ -1,13 +1,12 @@
+ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+ import type { FastifyInstance } from 'fastify';
+-import { createTestServer, type TestDeps } from './helpers.js';
++import { createTestServer } from './helpers.js';
+ 
+ describe('GET /metrics', () => {
+   let server: FastifyInstance;
+-  let deps: TestDeps;
+ 
+   beforeAll(async () => {
+-    ({ server, deps } = await createTestServer());
++    ({ server } = await createTestServer());
+   });
+ 
+   afterAll(async () => {
+diff --git a/src/api/__tests__/retention.test.ts b/src/api/__tests__/retention.test.ts
+index 1fe9ab1..e1b2411 100644
+--- a/src/api/__tests__/retention.test.ts
++++ b/src/api/__tests__/retention.test.ts
+@@ -1,7 +1,6 @@
+ import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
+ import type { FastifyInstance } from 'fastify';
+ import { createTestServer, ADMIN_AUTH_HEADER, type TestDeps } from './helpers.js';
+-import type { EmailRetentionService } from '../../application/services/index.js';
+ 
+ describe('POST /api/retention/purge', () => {
+   let server: FastifyInstance;
+diff --git a/src/api/__tests__/validation.test.ts b/src/api/__tests__/validation.test.ts
+index 0123b5f..03d6e0b 100644
+--- a/src/api/__tests__/validation.test.ts
++++ b/src/api/__tests__/validation.test.ts
+@@ -1,13 +1,12 @@
+ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+ import type { FastifyInstance } from 'fastify';
+-import { createTestServer, ADMIN_AUTH_HEADER, type TestDeps } from './helpers.js';
++import { createTestServer, ADMIN_AUTH_HEADER } from './helpers.js';
+ 
+ describe('Request Validation', () => {
+   let server: FastifyInstance;
+-  let deps: TestDeps;
+ 
+   beforeAll(async () => {
+-    ({ server, deps } = await createTestServer());
++    ({ server } = await createTestServer());
+   });
+ 
+   afterAll(async () => {
+diff --git a/src/api/routes/health.ts b/src/api/routes/health.ts
+index 35b2839..a8b5e4f 100644
+--- a/src/api/routes/health.ts
++++ b/src/api/routes/health.ts
+@@ -1,11 +1,11 @@
+-import type { FastifyInstance, FastifyPluginOptions, preHandlerHookHandler } from 'fastify';
++import type { FastifyInstance, FastifyPluginOptions, preHandlerAsyncHookHandler } from 'fastify';
+ import type { ServerDependencies } from '../server.js';
+ 
+ const startTime = Date.now();
+ 
+ export function healthRoutes(
+   app: FastifyInstance,
+-  opts: FastifyPluginOptions & { deps: ServerDependencies; adminAuth?: preHandlerHookHandler },
++  opts: FastifyPluginOptions & { deps: ServerDependencies; adminAuth?: preHandlerAsyncHookHandler },
+   done: (err?: Error) => void,
+ ): void {
+   const { deps, adminAuth } = opts;
+diff --git a/src/api/schemas/openapi-helpers.ts b/src/api/schemas/openapi-helpers.ts
+index 50cbe5f..0c484da 100644
+--- a/src/api/schemas/openapi-helpers.ts
++++ b/src/api/schemas/openapi-helpers.ts
+@@ -1,6 +1,13 @@
++import type { ZodType as Zod4Type } from 'zod';
++import { ZodType as Zod3Type } from 'zod/v3';
+ import { zodToJsonSchema } from 'zod-to-json-schema';
+ 
+-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+-export function toJsonSchema(schema: any): Record<string, unknown> {
+-  return zodToJsonSchema(schema, { target: 'openApi3' }) as Record<string, unknown>;
++export function toJsonSchema(schema: Zod3Type | Zod4Type): Record<string, unknown> {
++  if (schema instanceof Zod3Type) {
++    return zodToJsonSchema(schema, { target: 'openApi3' });
++  }
++
++  // The legacy converter does not support Zod 4. Preserve the existing
++  // empty Fastify schema; request validation is handled by validate().
++  return {};
+ }
+diff --git a/src/application/services/__tests__/imap-connection-manager.test.ts b/src/application/services/__tests__/imap-connection-manager.test.ts
+index 23aaca3..0fb3182 100644
+--- a/src/application/services/__tests__/imap-connection-manager.test.ts
++++ b/src/application/services/__tests__/imap-connection-manager.test.ts
+@@ -8,7 +8,6 @@ import type { ImapAccountRepository } from '../../../domain/repositories/index.j
+ import type { ImapAccount } from '../../../domain/entities/index.js';
+ import { PollingStrategy, FetchStrategy } from '../../../domain/value-objects/index.js';
+ import { createImapAccountId } from '../../../shared/types/index.js';
+-import type { ImapAccountId } from '../../../shared/types/index.js';
+ import { success, failure } from '../../../shared/result/index.js';
+ import { ImapConnectionError } from '../../../shared/errors/index.js';
+ import type { Logger } from '../../../shared/logger/index.js';
+diff --git a/src/application/services/__tests__/routing-rule-evaluation-service.test.ts b/src/application/services/__tests__/routing-rule-evaluation-service.test.ts
+index 2e80f50..3e03a49 100644
+--- a/src/application/services/__tests__/routing-rule-evaluation-service.test.ts
++++ b/src/application/services/__tests__/routing-rule-evaluation-service.test.ts
+@@ -5,9 +5,9 @@ import type { IngestedEmailRepository } from '../../../domain/repositories/index
+ import type { DispatchLogRepository } from '../../../domain/repositories/index.js';
+ import type { CategoryRepository } from '../../../domain/repositories/index.js';
+ import type { EventBus, EmailIngestedEvent } from '../../../domain/events/index.js';
+-import type { TemplateRenderer, TemplateContext, MetricsCollector, CircuitBreakerRegistry } from '../../ports/index.js';
++import type { TemplateRenderer, MetricsCollector, CircuitBreakerRegistry } from '../../ports/index.js';
+ import type { HttpDispatcher, DispatchResponse } from '../../ports/index.js';
+-import type { IngestedEmail, RoutingRule, CreateDispatchLogInput } from '../../../domain/entities/index.js';
++import type { IngestedEmail, RoutingRule } from '../../../domain/entities/index.js';
+ import { DispatchStatus } from '../../../domain/entities/index.js';
+ import type { Logger } from '../../../shared/logger/index.js';
+ import type {
+diff --git a/src/application/services/alerting-service.ts b/src/application/services/alerting-service.ts
+index a553cb4..138f919 100644
+--- a/src/application/services/alerting-service.ts
++++ b/src/application/services/alerting-service.ts
+@@ -37,8 +37,9 @@ export class AlertingService {
+   }
+ 
+   initialize(eventBus: EventBus): void {
+-    eventBus.subscribe<EmailIngestedEvent>('EMAIL_INGESTED', async () => {
++    eventBus.subscribe<EmailIngestedEvent>('EMAIL_INGESTED', () => {
+       this.lastIngestionTimestamp = new Date();
++      return Promise.resolve();
+     });
+     this.logger.info('AlertingService initialized');
+   }
+diff --git a/src/application/services/scheduler-service.ts b/src/application/services/scheduler-service.ts
+index 13b7647..a006216 100644
+--- a/src/application/services/scheduler-service.ts
++++ b/src/application/services/scheduler-service.ts
+@@ -20,13 +20,16 @@ export class SchedulerService {
+       return;
+     }
+ 
+-    const timer = setInterval(async () => {
++    const runTask = async (): Promise<void> => {
+       try {
+         await task.handler();
+       } catch (error) {
+         const message = error instanceof Error ? error.message : String(error);
+         this.logger.error('Scheduled task failed', { name: task.name, error: message });
+       }
++    };
++    const timer = setInterval(() => {
++      void runTask();
+     }, task.intervalMs);
+ 
+     timer.unref();
+diff --git a/src/domain/events/domain-event.ts b/src/domain/events/domain-event.ts
+index f37fd0f..0c135f2 100644
+--- a/src/domain/events/domain-event.ts
++++ b/src/domain/events/domain-event.ts
+@@ -9,6 +9,6 @@ export interface DomainEvent {
+ export type DomainEventHandler<T extends DomainEvent> = (event: T) => Promise<void>;
+ 
+ export interface EventBus {
+-  publish<T extends DomainEvent>(event: T): Promise<void>;
++  publish(event: DomainEvent): Promise<void>;
+   subscribe<T extends DomainEvent>(eventType: string, handler: DomainEventHandler<T>): void;
+ }
+diff --git a/src/domain/value-objects/email-address.ts b/src/domain/value-objects/email-address.ts
+index 4af7f84..46fcd04 100644
+--- a/src/domain/value-objects/email-address.ts
++++ b/src/domain/value-objects/email-address.ts
+@@ -14,11 +14,11 @@ export class EmailAddress {
+   }
+ 
+   get domain(): string {
+-    return this.value.split('@')[1]!;
++    return this.value.slice(this.value.indexOf('@') + 1);
+   }
+ 
+   get localPart(): string {
+-    return this.value.split('@')[0]!;
++    return this.value.slice(0, this.value.indexOf('@'));
+   }
+ 
+   equals(other: EmailAddress): boolean {
+diff --git a/src/infrastructure/encryption/__tests__/aes-encryption-service.test.ts b/src/infrastructure/encryption/__tests__/aes-encryption-service.test.ts
+index e776cb9..7f3622f 100644
+--- a/src/infrastructure/encryption/__tests__/aes-encryption-service.test.ts
++++ b/src/infrastructure/encryption/__tests__/aes-encryption-service.test.ts
+@@ -98,7 +98,7 @@ describe('AesEncryptionService', () => {
+       const ciphertext = service.encrypt('secret');
+       const parts = ciphertext.split(':');
+       const tampered = Buffer.from(parts[2]!, 'base64');
+-      tampered[0] = (tampered[0]! ^ 0xff) as number;
++      tampered[0] = tampered[0]! ^ 0xff;
+       const tamperedCiphertext = `${parts[0]}:${parts[1]}:${tampered.toString('base64')}`;
+       expect(() => service.decrypt(tamperedCiphertext)).toThrow(EncryptionError);
+     });
+@@ -107,7 +107,7 @@ describe('AesEncryptionService', () => {
+       const ciphertext = service.encrypt('secret');
+       const parts = ciphertext.split(':');
+       const tampered = Buffer.from(parts[1]!, 'base64');
+-      tampered[0] = (tampered[0]! ^ 0xff) as number;
++      tampered[0] = tampered[0]! ^ 0xff;
+       const tamperedCiphertext = `${parts[0]}:${tampered.toString('base64')}:${parts[2]}`;
+       expect(() => service.decrypt(tamperedCiphertext)).toThrow(EncryptionError);
+     });
+diff --git a/src/infrastructure/event-bus/in-process-event-bus.ts b/src/infrastructure/event-bus/in-process-event-bus.ts
+index 7ec6a3a..9ce6feb 100644
+--- a/src/infrastructure/event-bus/in-process-event-bus.ts
++++ b/src/infrastructure/event-bus/in-process-event-bus.ts
+@@ -13,7 +13,7 @@ export class InProcessEventBus implements EventBus {
+     this.logger.debug('Event handler registered', { eventType });
+   }
+ 
+-  async publish<T extends DomainEvent>(event: T): Promise<void> {
++  async publish(event: DomainEvent): Promise<void> {
+     const handlers = this.handlers.get(event.type) ?? [];
+     this.logger.debug('Publishing event', {
+       eventType: event.type,
+diff --git a/src/infrastructure/imap/__tests__/mailparser-email-parser.test.ts b/src/infrastructure/imap/__tests__/mailparser-email-parser.test.ts
+index 506111a..a9c5642 100644
+--- a/src/infrastructure/imap/__tests__/mailparser-email-parser.test.ts
++++ b/src/infrastructure/imap/__tests__/mailparser-email-parser.test.ts
+@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
+ import { join } from 'node:path';
+ import { MailparserEmailParser } from '../mailparser-email-parser.js';
+ import type { Logger } from '../../../shared/logger/index.js';
+-import { EmailParseError } from '../../../shared/errors/index.js';
+ 
+ function createMockLogger(): Logger {
+   const logger: Logger = {
+diff --git a/src/infrastructure/metrics/noop-metrics-collector.ts b/src/infrastructure/metrics/noop-metrics-collector.ts
+index fc203f9..527b484 100644
+--- a/src/infrastructure/metrics/noop-metrics-collector.ts
++++ b/src/infrastructure/metrics/noop-metrics-collector.ts
+@@ -15,7 +15,7 @@ export class NoopMetricsCollector implements MetricsCollector {
+     return 'text/plain';
+   }
+ 
+-  async getMetrics(): Promise<string> {
+-    return '';
++  getMetrics(): Promise<string> {
++    return Promise.resolve('');
+   }
+ }
+diff --git a/src/infrastructure/persistence/__tests__/postgres-child-email-repository.test.ts b/src/infrastructure/persistence/__tests__/postgres-child-email-repository.test.ts
+index 522e9a1..efedf8f 100644
+--- a/src/infrastructure/persistence/__tests__/postgres-child-email-repository.test.ts
++++ b/src/infrastructure/persistence/__tests__/postgres-child-email-repository.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+-import { setupTestDatabase, teardownTestDatabase, cleanDatabase, getTestDb } from './setup.js';
++import { setupTestDatabase, teardownTestDatabase, cleanDatabase } from './setup.js';
+ import { PostgresImapAccountRepository } from '../repositories/postgres-imap-account-repository.js';
+ import { PostgresChildEmailRepository } from '../repositories/postgres-child-email-repository.js';
+ import { buildCreateImapAccountInput, buildCreateChildEmailInput } from './test-factories.js';
+diff --git a/src/infrastructure/persistence/__tests__/postgres-imap-account-repository.test.ts b/src/infrastructure/persistence/__tests__/postgres-imap-account-repository.test.ts
+index 1b37cce..7fbd619 100644
+--- a/src/infrastructure/persistence/__tests__/postgres-imap-account-repository.test.ts
++++ b/src/infrastructure/persistence/__tests__/postgres-imap-account-repository.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+-import { setupTestDatabase, teardownTestDatabase, cleanDatabase, getTestDb } from './setup.js';
++import { setupTestDatabase, teardownTestDatabase, cleanDatabase } from './setup.js';
+ import { PostgresImapAccountRepository } from '../repositories/postgres-imap-account-repository.js';
+ import { buildCreateImapAccountInput } from './test-factories.js';
+ import { createLogger } from '../../../shared/logger/index.js';

@@ -98,7 +98,7 @@ describe('AesEncryptionService', () => {
       const ciphertext = service.encrypt('secret');
       const parts = ciphertext.split(':');
       const tampered = Buffer.from(parts[2]!, 'base64');
-      tampered[0] = (tampered[0]! ^ 0xff) as number;
+      tampered[0] = tampered[0]! ^ 0xff;
       const tamperedCiphertext = `${parts[0]}:${parts[1]}:${tampered.toString('base64')}`;
       expect(() => service.decrypt(tamperedCiphertext)).toThrow(EncryptionError);
     });
@@ -107,7 +107,7 @@ describe('AesEncryptionService', () => {
       const ciphertext = service.encrypt('secret');
       const parts = ciphertext.split(':');
       const tampered = Buffer.from(parts[1]!, 'base64');
-      tampered[0] = (tampered[0]! ^ 0xff) as number;
+      tampered[0] = tampered[0]! ^ 0xff;
       const tamperedCiphertext = `${parts[0]}:${tampered.toString('base64')}:${parts[2]}`;
       expect(() => service.decrypt(tamperedCiphertext)).toThrow(EncryptionError);
     });

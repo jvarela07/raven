@@ -37,8 +37,9 @@ export class AlertingService {
   }
 
   initialize(eventBus: EventBus): void {
-    eventBus.subscribe<EmailIngestedEvent>('EMAIL_INGESTED', async () => {
+    eventBus.subscribe<EmailIngestedEvent>('EMAIL_INGESTED', () => {
       this.lastIngestionTimestamp = new Date();
+      return Promise.resolve();
     });
     this.logger.info('AlertingService initialized');
   }

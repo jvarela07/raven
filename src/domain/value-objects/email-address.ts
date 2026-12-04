@@ -14,11 +14,11 @@ export class EmailAddress {
   }
 
   get domain(): string {
-    return this.value.split('@')[1]!;
+    return this.value.slice(this.value.indexOf('@') + 1);
   }
 
   get localPart(): string {
-    return this.value.split('@')[0]!;
+    return this.value.slice(0, this.value.indexOf('@'));
   }
 
   equals(other: EmailAddress): boolean {

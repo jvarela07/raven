@@ -9,6 +9,6 @@ export interface DomainEvent {
 export type DomainEventHandler<T extends DomainEvent> = (event: T) => Promise<void>;
 
 export interface EventBus {
-  publish<T extends DomainEvent>(event: T): Promise<void>;
+  publish(event: DomainEvent): Promise<void>;
   subscribe<T extends DomainEvent>(eventType: string, handler: DomainEventHandler<T>): void;
 }

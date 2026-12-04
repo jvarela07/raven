@@ -5,9 +5,9 @@ import type { IngestedEmailRepository } from '../../../domain/repositories/index
 import type { DispatchLogRepository } from '../../../domain/repositories/index.js';
 import type { CategoryRepository } from '../../../domain/repositories/index.js';
 import type { EventBus, EmailIngestedEvent } from '../../../domain/events/index.js';
-import type { TemplateRenderer, TemplateContext, MetricsCollector, CircuitBreakerRegistry } from '../../ports/index.js';
+import type { TemplateRenderer, MetricsCollector, CircuitBreakerRegistry } from '../../ports/index.js';
 import type { HttpDispatcher, DispatchResponse } from '../../ports/index.js';
-import type { IngestedEmail, RoutingRule, CreateDispatchLogInput } from '../../../domain/entities/index.js';
+import type { IngestedEmail, RoutingRule } from '../../../domain/entities/index.js';
 import { DispatchStatus } from '../../../domain/entities/index.js';
 import type { Logger } from '../../../shared/logger/index.js';
 import type {
