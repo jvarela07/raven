@@ -10,6 +10,9 @@ drizzle.config.ts
 .eslintrc*
 eslint.config.*
 .prettierrc*
-tsconfig.json
+
 src/**/*.test.ts
 src/**/__tests__
+
+!tsconfig.json
+!tsconfig.build.json
