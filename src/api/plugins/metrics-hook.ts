@@ -3,7 +3,7 @@ import type { MetricsCollector } from '../../application/ports/metrics-collector
 
 export function registerMetricsHook(app: FastifyInstance, metricsCollector: MetricsCollector): void {
   app.addHook('onResponse', (request, reply, done) => {
-    const route = request.routeOptions?.url ?? request.url;
+    const route = request.routeOptions.url ?? request.url;
     const method = request.method;
     const statusCode = reply.statusCode;
     const durationMs = reply.elapsedTime;
