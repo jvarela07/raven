@@ -13,7 +13,23 @@ import { createAdminUserId } from '../../shared/types/index.js';
 import { AdminRole } from '../../domain/value-objects/index.js';
 import type { AdminRole as AdminRoleType } from '../../domain/value-objects/index.js';
 
-function toAdminUserDto(user: { id: string; username: string; role: AdminRoleType; isActive: boolean; lastLoginAt: Date | null; createdAt: Date; updatedAt: Date }) {
+function toAdminUserDto(user: {
+  id: string;
+  username: string;
+  role: AdminRoleType;
+  isActive: boolean;
+  lastLoginAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}): {
+  id: string;
+  username: string;
+  role: AdminRoleType;
+  isActive: boolean;
+  lastLoginAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+} {
   return {
     id: user.id,
     username: user.username,
