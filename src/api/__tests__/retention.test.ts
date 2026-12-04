@@ -24,7 +24,7 @@ describe('POST /api/retention/purge', () => {
   });
 
   it('should return purge result with admin auth', async () => {
-    vi.mocked(deps.emailRetentionService as { purgeExpiredEmails: ReturnType<typeof vi.fn> }).purgeExpiredEmails.mockResolvedValue({
+    vi.mocked(deps.emailRetentionService.purgeExpiredEmails).mockResolvedValue({
       totalDeleted: 5,
       accountResults: [
         { accountId: 'acc-1', accountName: 'Account 1', ttlDays: 90, deletedCount: 5 },
@@ -45,7 +45,7 @@ describe('POST /api/retention/purge', () => {
   });
 
   it('should return zero results when nothing to purge', async () => {
-    vi.mocked(deps.emailRetentionService as { purgeExpiredEmails: ReturnType<typeof vi.fn> }).purgeExpiredEmails.mockResolvedValue({
+    vi.mocked(deps.emailRetentionService.purgeExpiredEmails).mockResolvedValue({
       totalDeleted: 0,
       accountResults: [],
     });

@@ -15,6 +15,7 @@ import type { Logger } from '../../../shared/logger/index.js';
 function createMockMetricsCollector(): MetricsCollector {
   return {
     incrementEmailsIngested: vi.fn(),
+    incrementCircuitBreakerTrip: vi.fn(),
     incrementRuleMatch: vi.fn(),
     incrementDispatchSuccess: vi.fn(),
     incrementDispatchFailure: vi.fn(),

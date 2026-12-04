@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { RoutingRuleEvaluationService } from '../routing-rule-evaluation-service.js';
 import type { RoutingRuleRepository } from '../../../domain/repositories/index.js';
 import type { IngestedEmailRepository } from '../../../domain/repositories/index.js';
@@ -150,12 +150,14 @@ describe('RoutingRuleEvaluationService', () => {
       markDeletedFromImap: vi.fn(),
       delete: vi.fn(),
       countByChildEmail: vi.fn(),
+      deleteExpiredEmails: vi.fn().mockResolvedValue(0),
     };
 
     dispatchLogRepo = {
       findById: vi.fn(),
       findByEmailId: vi.fn(),
       findByRuleId: vi.fn(),
+      countByStatusSince: vi.fn().mockResolvedValue(0),
       create: vi.fn().mockResolvedValue({}),
     };
 

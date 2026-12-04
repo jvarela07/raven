@@ -170,7 +170,8 @@ describe('ExternalEntityService', () => {
       }),
     );
 
-    const createArg = vi.mocked(entityRepo.create).mock.calls[0][0];
+    const createArg = vi.mocked(entityRepo.create).mock.calls[0]?.[0];
+    if (createArg === undefined) throw new Error('Expected entity creation call');
     expect(createArg).not.toHaveProperty('plaintextApiKey');
     expect(JSON.stringify(createArg)).not.toContain(plaintextKey);
   });
