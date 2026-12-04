@@ -1,4 +1,10 @@
 # Raven
+![CI](https://github.com/jvarela07/raven/actions/workflows/ci.yml/badge.svg)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6)
+![Fastify](https://img.shields.io/badge/Fastify-000000)
+![Nuxt](https://img.shields.io/badge/Nuxt-00DC82)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1)
+![Docker](https://img.shields.io/badge/Docker-2496ED)
 
 Centralized email ingestion, routing, and access control system. Raven connects to IMAP mailboxes, ingests emails, evaluates routing rules, and dispatches them to external systems via webhooks, all managed through an administrative dashboard.
 
@@ -26,23 +32,25 @@ This allows businesses to retain control of their email data, automate message d
 
 ## Architecture
 
-```
-raven/
-├── src/                        # Backend API (Fastify + TypeScript)
-│   ├── config/                 # Zod-validated configuration
-│   ├── domain/                 # Entities, value objects, domain services
-│   ├── application/            # Use cases & service layer
-│   ├── infrastructure/         # Database, encryption, IMAP, HTTP clients
-│   └── api/                    # Routes, middleware, request schemas
-├── ui/                         # Frontend (Nuxt 4 SPA)
-│   └── app/
-│       ├── pages/              # Route pages (dashboard, emails, rules, etc.)
-│       ├── composables/        # Vue composition functions
-│       ├── components/         # shadcn-vue UI components
-│       └── stores/             # Pinia auth store
-├── docker-compose.yml          # Local PostgreSQL
-├── Dockerfile                  # Multi-stage production build
-└── .github/workflows/ci.yml   # CI pipeline
+### System Overview
+
+```mermaid
+flowchart TD
+    IMAP[IMAP Mailboxes] --> ING[Email Ingestion Service]
+    UI[Admin Dashboard - Nuxt / Vue] --> API[Fastify REST API]
+
+    subgraph Raven Backend
+        ING --> ROUTE[Routing Engine]
+        API --> ACCESS[Authentication and Access Control]
+        ACCESS --> SVC[Application Services]
+        ROUTE --> DISPATCH[Webhook Dispatcher]
+    end
+
+    ING --> DB[(PostgreSQL)]
+    SVC --> DB
+    ROUTE --> DB
+    DISPATCH --> EXT[External Systems]
+    CLIENT[External API Clients] --> API
 ```
 
 **Backend:** Fastify 5, Drizzle ORM, PostgreSQL 16, Pino logger, Prometheus metrics
