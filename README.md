@@ -12,6 +12,17 @@ Administrators can group email addresses into categories and grant or revoke acc
 
 This allows businesses to retain control of their email data, automate message distribution and manage external access as business relationships and operational needs change.
 
+## Application Preview
+
+### Dashboard
+![Raven Dashboard](docs/screenshots/raven_dashboard.png)
+
+### Email Management
+![Emails](docs/screenshots/raven_emails.png)
+
+### IMAP Accounts
+![IMAP Accounts](docs/screenshots/raven_imap.png)
+
 
 ## Architecture
 
