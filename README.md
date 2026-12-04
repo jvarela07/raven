@@ -1,9 +1,5 @@
 # Raven
 
-Centralized email ingestion, routing, and access control system. Raven connects to IMAP mailboxes, ingests emails, evaluates routing rules, and dispatches them to external systems via webhooks — all managed through a modern admin dashboard.
-
-# Raven
-
 Centralized email ingestion, routing, and access control system. Raven connects to IMAP mailboxes, ingests emails, evaluates routing rules, and dispatches them to external systems via webhooks, all managed through an administrative dashboard.
 
 ## Business Use Case
@@ -16,7 +12,7 @@ Administrators can group email addresses into categories and grant or revoke acc
 
 This allows businesses to retain control of their email data, automate message distribution and manage external access as business relationships and operational needs change.
 
-## Architecture
+
 ## Architecture
 
 ```
