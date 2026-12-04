@@ -8,7 +8,6 @@ import type { ImapAccountRepository } from '../../../domain/repositories/index.j
 import type { ImapAccount } from '../../../domain/entities/index.js';
 import { PollingStrategy, FetchStrategy } from '../../../domain/value-objects/index.js';
 import { createImapAccountId } from '../../../shared/types/index.js';
-import type { ImapAccountId } from '../../../shared/types/index.js';
 import { success, failure } from '../../../shared/result/index.js';
 import { ImapConnectionError } from '../../../shared/errors/index.js';
 import type { Logger } from '../../../shared/logger/index.js';
@@ -16,6 +15,7 @@ import type { Logger } from '../../../shared/logger/index.js';
 function createMockMetricsCollector(): MetricsCollector {
   return {
     incrementEmailsIngested: vi.fn(),
+    incrementCircuitBreakerTrip: vi.fn(),
     incrementRuleMatch: vi.fn(),
     incrementDispatchSuccess: vi.fn(),
     incrementDispatchFailure: vi.fn(),

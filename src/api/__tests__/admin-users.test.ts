@@ -6,10 +6,9 @@ import { AdminRole } from '../../domain/value-objects/index.js';
 
 describe('Admin user management routes', () => {
   let server: FastifyInstance;
-  let deps: TestDeps;
 
   beforeAll(async () => {
-    ({ server, deps } = await createTestServer());
+    ({ server } = await createTestServer());
   });
 
   afterAll(async () => {

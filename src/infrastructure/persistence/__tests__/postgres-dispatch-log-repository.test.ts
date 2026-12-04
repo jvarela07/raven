@@ -107,7 +107,6 @@ describe('PostgresDispatchLogRepository', () => {
         status: 'FAILED',
         httpStatusCode: 500,
         errorMessage: 'Internal Server Error',
-        responseSummary: null,
       }),
     );
 

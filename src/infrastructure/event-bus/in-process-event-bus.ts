@@ -13,7 +13,7 @@ export class InProcessEventBus implements EventBus {
     this.logger.debug('Event handler registered', { eventType });
   }
 
-  async publish<T extends DomainEvent>(event: T): Promise<void> {
+  async publish(event: DomainEvent): Promise<void> {
     const handlers = this.handlers.get(event.type) ?? [];
     this.logger.debug('Publishing event', {
       eventType: event.type,

@@ -1,13 +1,12 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import type { FastifyInstance } from 'fastify';
-import { createTestServer, type TestDeps } from './helpers.js';
+import { createTestServer } from './helpers.js';
 
 describe('GET /metrics', () => {
   let server: FastifyInstance;
-  let deps: TestDeps;
 
   beforeAll(async () => {
-    ({ server, deps } = await createTestServer());
+    ({ server } = await createTestServer());
   });
 
   afterAll(async () => {

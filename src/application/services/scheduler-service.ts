@@ -20,13 +20,16 @@ export class SchedulerService {
       return;
     }
 
-    const timer = setInterval(async () => {
+    const runTask = async (): Promise<void> => {
       try {
         await task.handler();
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         this.logger.error('Scheduled task failed', { name: task.name, error: message });
       }
+    };
+    const timer = setInterval(() => {
+      void runTask();
     }, task.intervalMs);
 
     timer.unref();

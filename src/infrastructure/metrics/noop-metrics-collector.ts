@@ -15,7 +15,7 @@ export class NoopMetricsCollector implements MetricsCollector {
     return 'text/plain';
   }
 
-  async getMetrics(): Promise<string> {
-    return '';
+  getMetrics(): Promise<string> {
+    return Promise.resolve('');
   }
 }

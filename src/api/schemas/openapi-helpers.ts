@@ -1,6 +1,13 @@
+import type { ZodType as Zod4Type } from 'zod';
+import { ZodType as Zod3Type } from 'zod/v3';
 import { zodToJsonSchema } from 'zod-to-json-schema';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function toJsonSchema(schema: any): Record<string, unknown> {
-  return zodToJsonSchema(schema, { target: 'openApi3' }) as Record<string, unknown>;
+export function toJsonSchema(schema: Zod3Type | Zod4Type): Record<string, unknown> {
+  if (schema instanceof Zod3Type) {
+    return zodToJsonSchema(schema, { target: 'openApi3' });
+  }
+
+  // The legacy converter does not support Zod 4. Preserve the existing
+  // empty Fastify schema; request validation is handled by validate().
+  return {};
 }

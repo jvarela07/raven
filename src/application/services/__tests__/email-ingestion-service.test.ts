@@ -21,6 +21,7 @@ import type { Logger } from '../../../shared/logger/index.js';
 function createMockMetricsCollector(): MetricsCollector {
   return {
     incrementEmailsIngested: vi.fn(),
+    incrementCircuitBreakerTrip: vi.fn(),
     incrementRuleMatch: vi.fn(),
     incrementDispatchSuccess: vi.fn(),
     incrementDispatchFailure: vi.fn(),
@@ -184,6 +185,7 @@ describe('EmailIngestionService', () => {
     mockChildEmailRepo = {
       findById: vi.fn(),
       findByAddress: vi.fn(),
+      findAll: vi.fn().mockResolvedValue([]),
       findByImapAccount: vi.fn(),
       findOrCreateByAddress: vi.fn().mockResolvedValue(buildMockChildEmail()),
       create: vi.fn(),
@@ -198,6 +200,7 @@ describe('EmailIngestionService', () => {
       markDeletedFromImap: vi.fn(),
       delete: vi.fn(),
       countByChildEmail: vi.fn(),
+      deleteExpiredEmails: vi.fn().mockResolvedValue(0),
     };
     mockEventBus = {
       publish: vi.fn().mockResolvedValue(undefined),

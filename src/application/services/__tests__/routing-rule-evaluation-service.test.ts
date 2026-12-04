@@ -1,13 +1,13 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { RoutingRuleEvaluationService } from '../routing-rule-evaluation-service.js';
 import type { RoutingRuleRepository } from '../../../domain/repositories/index.js';
 import type { IngestedEmailRepository } from '../../../domain/repositories/index.js';
 import type { DispatchLogRepository } from '../../../domain/repositories/index.js';
 import type { CategoryRepository } from '../../../domain/repositories/index.js';
 import type { EventBus, EmailIngestedEvent } from '../../../domain/events/index.js';
-import type { TemplateRenderer, TemplateContext, MetricsCollector, CircuitBreakerRegistry } from '../../ports/index.js';
+import type { TemplateRenderer, MetricsCollector, CircuitBreakerRegistry } from '../../ports/index.js';
 import type { HttpDispatcher, DispatchResponse } from '../../ports/index.js';
-import type { IngestedEmail, RoutingRule, CreateDispatchLogInput } from '../../../domain/entities/index.js';
+import type { IngestedEmail, RoutingRule } from '../../../domain/entities/index.js';
 import { DispatchStatus } from '../../../domain/entities/index.js';
 import type { Logger } from '../../../shared/logger/index.js';
 import type {
@@ -150,12 +150,14 @@ describe('RoutingRuleEvaluationService', () => {
       markDeletedFromImap: vi.fn(),
       delete: vi.fn(),
       countByChildEmail: vi.fn(),
+      deleteExpiredEmails: vi.fn().mockResolvedValue(0),
     };
 
     dispatchLogRepo = {
       findById: vi.fn(),
       findByEmailId: vi.fn(),
       findByRuleId: vi.fn(),
+      countByStatusSince: vi.fn().mockResolvedValue(0),
       create: vi.fn().mockResolvedValue({}),
     };
 

@@ -154,6 +154,7 @@ describe('ScopedEmailAccessService', () => {
       markDeletedFromImap: vi.fn(),
       delete: vi.fn(),
       countByChildEmail: vi.fn(),
+      deleteExpiredEmails: vi.fn().mockResolvedValue(0),
     } as IngestedEmailRepository;
 
     service = new ScopedEmailAccessService(
@@ -191,8 +192,8 @@ describe('ScopedEmailAccessService', () => {
       const result = await service.getAccessibleChildEmails(ENTITY_ID);
 
       expect(result).toHaveLength(2);
-      expect(result[0].id).toBe(CHILD_EMAIL_ID_1);
-      expect(result[1].id).toBe(CHILD_EMAIL_ID_2);
+      expect(result[0]?.id).toBe(CHILD_EMAIL_ID_1);
+      expect(result[1]?.id).toBe(CHILD_EMAIL_ID_2);
       expect(entityRepo.findById).toHaveBeenCalledWith(ENTITY_ID);
       expect(entityRepo.getReleasedCategoryIds).toHaveBeenCalledWith(ENTITY_ID);
       expect(accessResolver.canAccess).toHaveBeenCalledTimes(2);
@@ -247,7 +248,7 @@ describe('ScopedEmailAccessService', () => {
       const result = await service.searchEmails(ENTITY_ID, {});
 
       expect(result.emails).toHaveLength(1);
-      expect(result.emails[0].id).toBe(EMAIL_ID_1);
+      expect(result.emails[0]?.id).toBe(EMAIL_ID_1);
       expect(result.accessibleChildEmailIds).toEqual([CHILD_EMAIL_ID_1]);
       expect(ingestedEmailRepo.search).toHaveBeenCalledWith(
         expect.objectContaining({

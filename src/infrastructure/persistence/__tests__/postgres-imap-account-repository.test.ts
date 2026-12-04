@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
-import { setupTestDatabase, teardownTestDatabase, cleanDatabase, getTestDb } from './setup.js';
+import { setupTestDatabase, teardownTestDatabase, cleanDatabase } from './setup.js';
 import { PostgresImapAccountRepository } from '../repositories/postgres-imap-account-repository.js';
 import { buildCreateImapAccountInput } from './test-factories.js';
 import { createLogger } from '../../../shared/logger/index.js';

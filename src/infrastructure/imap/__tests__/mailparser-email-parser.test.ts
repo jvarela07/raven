@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MailparserEmailParser } from '../mailparser-email-parser.js';
 import type { Logger } from '../../../shared/logger/index.js';
-import { EmailParseError } from '../../../shared/errors/index.js';
 
 function createMockLogger(): Logger {
   const logger: Logger = {

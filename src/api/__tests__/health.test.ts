@@ -1,17 +1,15 @@
-import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { createTestServer, ADMIN_AUTH_HEADER, type TestDeps } from './helpers.js';
 import type { ImapAccount } from '../../domain/entities/index.js';
 import { ConnectionState } from '../../domain/entities/index.js';
-import type { ImapAccountId } from '../../shared/types/index.js';
 import { createImapAccountId } from '../../shared/types/index.js';
 
 describe('Health endpoint', () => {
   let server: FastifyInstance;
-  let deps: TestDeps;
 
   beforeAll(async () => {
-    ({ server, deps } = await createTestServer());
+    ({ server } = await createTestServer());
   });
 
   afterAll(async () => {
@@ -52,15 +50,15 @@ describe('Health endpoint', () => {
 });
 
 describe('GET /health/ready', () => {
-  let server: FastifyInstance;
-  let deps: TestDeps;
+  let server: FastifyInstance | undefined;
 
-  afterAll(async () => {
-    if (server) await server.close();
+  afterEach(async () => {
+    await server?.close();
+    server = undefined;
   });
 
   it('should return 200 when DB healthy and pollers active', async () => {
-    ({ server, deps } = await createTestServer());
+    ({ server } = await createTestServer());
     const response = await server.inject({ method: 'GET', url: '/health/ready' });
 
     expect(response.statusCode).toBe(200);
@@ -71,7 +69,7 @@ describe('GET /health/ready', () => {
   });
 
   it('should return 503 when DB is unhealthy', async () => {
-    ({ server, deps } = await createTestServer({
+    ({ server } = await createTestServer({
       databaseHealthCheck: { isHealthy: vi.fn().mockResolvedValue(false) },
     }));
     const response = await server.inject({ method: 'GET', url: '/health/ready' });
@@ -83,7 +81,7 @@ describe('GET /health/ready', () => {
   });
 
   it('should return 503 when no pollers are active', async () => {
-    ({ server, deps } = await createTestServer({
+    ({ server } = await createTestServer({
       connectionManager: {
         startPolling: vi.fn().mockResolvedValue(undefined),
         stopPolling: vi.fn(),
@@ -103,18 +101,19 @@ describe('GET /health/ready', () => {
   });
 
   it('should not require authentication', async () => {
-    ({ server, deps } = await createTestServer());
+    ({ server } = await createTestServer());
     const response = await server.inject({ method: 'GET', url: '/health/ready' });
     expect(response.statusCode).toBe(200);
   });
 });
 
 describe('GET /health/detailed', () => {
-  let server: FastifyInstance;
+  let server: FastifyInstance | undefined;
   let deps: TestDeps;
 
-  afterAll(async () => {
-    if (server) await server.close();
+  afterEach(async () => {
+    await server?.close();
+    server = undefined;
   });
 
   it('should return 401 without admin auth', async () => {
