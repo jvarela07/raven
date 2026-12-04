@@ -83,7 +83,7 @@ export function authRoutes(
     try {
       const { user } = await deps.adminUserService.validateSession(sessionToken);
 
-      return reply.send({
+      return await reply.send({
         data: {
           user: {
             id: user.id,
