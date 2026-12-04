@@ -127,12 +127,20 @@ export class PostgresIngestedEmailRepository implements IngestedEmailRepository 
       if (!row) throw new Error('Unexpected: INSERT did not return a row');
       return this.toDomain(row);
     } catch (error: unknown) {
+      const cause = error instanceof Error ? error.cause : undefined;
+      const dbError = cause ?? error;
+
       if (
-        error instanceof Error &&
-        error.message.includes('ingested_emails_message_id_idx')
+        typeof dbError === 'object' &&
+        dbError !== null &&
+        'code' in dbError &&
+        dbError.code === '23505' &&
+        'constraint_name' in dbError &&
+        dbError.constraint_name === 'ingested_emails_message_id_idx'
       ) {
         throw new DuplicateEmailError(input.messageId);
       }
+
       throw error;
     }
   }
