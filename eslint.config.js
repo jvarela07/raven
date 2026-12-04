@@ -36,8 +36,10 @@ export default tseslint.config(
     },
   },
   {
-  {
-    files: ['src/**/__tests__/**/*.ts'],
+    files: [
+      'src/**/*.test.ts',
+      'src/**/__tests__/**/*.ts',
+    ],
     rules: {
       '@typescript-eslint/unbound-method': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off',
